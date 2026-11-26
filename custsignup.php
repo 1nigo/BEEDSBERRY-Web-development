@@ -1,0 +1,81 @@
+<?php
+require __DIR__ . '/config.php';
+
+if (!empty($_SESSION['user_id'])) {
+    header('Location: shop.php');
+    exit;
+}
+
+$error = $_GET['error'] ?? '';
+?>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Beedsberry | Sign Up</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+  <?php $activePage = ''; include __DIR__ . '/includes/header.php'; ?>
+
+  <div class="contact-form-section">
+    <div class="contact-form-card">
+      <h2>Let's go shopping.ᐟ</h2>
+      <p class="form-sub">Create an account to shop 🍓</p>
+
+      <?php if ($error === 'exists'): ?>
+        <p style="color:#d1487a; text-align:center; font-weight:bold;">That email already has an account — try logging in instead.</p>
+      <?php elseif ($error === 'invalid'): ?>
+        <p style="color:#d1487a; text-align:center; font-weight:bold;">Please check your details — make sure your passwords match and are at least 6 characters.</p>
+      <?php endif; ?>
+
+      <form id="signupForm" action="process_signup.php" method="POST" novalidate>
+        <div class="form-row">
+          <div class="form-group" id="group-firstName">
+            <label for="firstName">First Name</label>
+            <input type="text" id="firstName" name="firstName" placeholder="Serena" required>
+            <span class="form-error">Please enter your first name.</span>
+          </div>
+
+          <div class="form-group" id="group-lastName">
+            <label for="lastName">Last Name</label>
+            <input type="text" id="lastName" name="lastName" placeholder="Dela Cruz" required>
+            <span class="form-error">Please enter your last name.</span>
+          </div>
+        </div>
+
+        <div class="form-group" id="group-email">
+          <label for="email">Email Address</label>
+          <input type="email" id="email" name="email" placeholder="you@gmail.com" required>
+          <span class="form-error">Please enter a valid email address.</span>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group" id="group-password">
+            <label for="password">Password</label>
+            <input type="password" id="password" name="password" placeholder="••••••••" minlength="6" required>
+            <span class="form-error">Password must be at least 6 characters.</span>
+          </div>
+
+          <div class="form-group" id="group-confirmPassword">
+            <label for="confirmPassword">Confirm Password</label>
+            <input type="password" id="confirmPassword" name="confirmPassword" placeholder="••••••••" minlength="6" required>
+            <span class="form-error">Passwords do not match.</span>
+          </div>
+        </div>
+
+        <button type="submit" class="form-submit">Sign Up ʚɞ</button>
+      </form>
+
+      <p class="contact-other-ways">Already have an account? <a href="custlogin.php">Log in here</a>.ᐟ</p>
+    </div>
+  </div>
+
+  <?php $footerLink = ['label' => 'Admin', 'href' => 'login.php']; include __DIR__ . '/includes/footer.php'; ?>
+
+  <script src="main.js"></script>
+  <script src="signup.js"></script>
+</body>
+</html>
