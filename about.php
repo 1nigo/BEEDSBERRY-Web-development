@@ -1,3 +1,5 @@
+#trying if the changes work here in my branch :3
+
 <?php
 require __DIR__ . '/config.php';
 $activePage = 'about';
