@@ -14,12 +14,17 @@ if (!filter_var($email, FILTER_VALIDATE_EMAIL) || $password === '') {
     exit;
 }
 
-$stmt = $pdo->prepare('SELECT id, first_name, password_hash FROM users WHERE email = ?');
+$stmt = $pdo->prepare('SELECT id, first_name, password_hash, is_active FROM users WHERE email = ?');
 $stmt->execute([$email]);
 $user = $stmt->fetch();
 
 if (!$user || !password_verify($password, $user['password_hash'])) {
     header('Location: custlogin.php?error=invalid');
+    exit;
+}
+
+if ((int)$user['is_active'] !== 1) {
+    header('Location: custlogin.php?error=inactive');
     exit;
 }
 
