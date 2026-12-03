@@ -7,7 +7,7 @@
  */
 
 // --- EDIT THESE FOUR LINES with your actual hosting DB details ---
-$DB_HOST = 'localhost';
+$DB_HOST = '127.0.0.1:3307';
 $DB_NAME = 'beedsberry_db';
 $DB_USER = 'root';
 $DB_PASS = '';

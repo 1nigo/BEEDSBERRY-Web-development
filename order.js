@@ -1,26 +1,15 @@
-const PRICING = {
-  pink:   { base3: 20, base4: 30, base5: 40, extraLayer: 10 },
-  purple: { base3: 20, base4: 30, base5: 40, extraLayer: 10 },
-  blue:   { base3: 20, base4: 30, base5: 40, extraLayer: 10 },
-  custom: { base3: 30, base4: 40, base5: 50, extraLayer: 10 },
-};
-const LETTER_PRICE = 0.25; 
-
-const SERIES_LABELS = {
-  pink: 'Pink series',
-  purple: 'Purple series',
-  blue: 'Blue series',
-  custom: 'Custom',
-};
+const PRICING = (window.DB_PRICING && window.DB_PRICING.series) || {};
+const BEAD_PRICES = (window.DB_PRICING && window.DB_PRICING.beads) || {};
 
 function getSeriesFromUrl() {
   const params = new URLSearchParams(window.location.search);
-  const series = params.get('series');
-  return PRICING[series] ? series : 'pink';
+  const series = (params.get('series') || '').toLowerCase();
+  return PRICING[series] ? series : (Object.keys(PRICING)[0] || 'pink');
 }
 
 function layerPrice(series, layers) {
   const rules = PRICING[series];
+  if (!rules) return 0;
   if (layers <= 3) return rules.base3;
   if (layers === 4) return rules.base4;
   if (layers === 5) return rules.base5;
@@ -28,12 +17,17 @@ function layerPrice(series, layers) {
 }
 
 function calculateTotal(series) {
-  const layers = Math.max(3, parseInt(document.getElementById('layers').value, 10) || 3);
+  const rules = PRICING[series];
+  if (!rules) return 0;
+
+  const layers = Math.max(3, Math.min(12, parseInt(document.getElementById('layers').value, 10) || 3));
+  const beadVal = document.getElementById('beads').value;
+  const beadExtra = parseFloat(BEAD_PRICES[beadVal]) || 0;
   const wantsLetters = document.querySelector('input[name="letterChoice"]:checked').value === 'yes';
   const letters = wantsLetters ? document.getElementById('letters').value.trim() : '';
 
-  let total = layerPrice(series, layers);
-  total += letters.length * LETTER_PRICE;
+  let total = layerPrice(series, layers) + beadExtra;
+  total += letters.length * rules.letterPrice;
 
   return total;
 }
@@ -45,10 +39,14 @@ function updatePriceDisplay(series) {
 
 document.addEventListener('DOMContentLoaded', function () {
   const series = getSeriesFromUrl();
-  document.getElementById('series').value = series;
-  document.getElementById('orderTitle').textContent = SERIES_LABELS[series] + ' — build your charm.ᐟ';
+  const rules = PRICING[series];
 
-  const isCustom = series === 'custom';
+  document.getElementById('series').value = series;
+  if (rules) {
+    document.getElementById('orderTitle').textContent = rules.label + ' — build your charm.ᐟ';
+  }
+
+  const isCustom = Boolean(rules && rules.requiresTheme);
   document.getElementById('theme-field').style.display = isCustom ? 'block' : 'none';
   document.getElementById('theme').required = isCustom;
 
@@ -68,6 +66,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
   letterRadios.forEach(r => r.addEventListener('change', syncLettersVisibility));
   document.getElementById('layers').addEventListener('input', () => updatePriceDisplay(series));
+  document.getElementById('beads').addEventListener('change', () => updatePriceDisplay(series));
   lettersInput.addEventListener('input', () => updatePriceDisplay(series));
 
   syncLettersVisibility();
@@ -77,7 +76,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     const layersField = document.getElementById('group-layers');
     const layersVal = parseInt(document.getElementById('layers').value, 10);
-    if (!layersVal || layersVal < 3) {
+    if (!layersVal || layersVal < 3 || layersVal > 12) {
       layersField.classList.add('has-error');
       valid = false;
     } else {
@@ -85,8 +84,7 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     const beadsField = document.getElementById('group-beads');
-    const beadsVal = document.getElementById('beads').value;
-    if (!beadsVal) {
+    if (!document.getElementById('beads').value) {
       beadsField.classList.add('has-error');
       valid = false;
     } else {
@@ -95,7 +93,8 @@ document.addEventListener('DOMContentLoaded', function () {
 
     if (isCustom) {
       const themeField = document.getElementById('theme-field');
-      if (!document.getElementById('theme').value.trim()) {
+      const themeVal = document.getElementById('theme').value.trim();
+      if (!themeVal || themeVal.length > 300) {
         themeField.classList.add('has-error');
         valid = false;
       } else {
@@ -104,16 +103,40 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     const wantsLetters = document.querySelector('input[name="letterChoice"]:checked').value === 'yes';
-    if (wantsLetters && !lettersInput.value.trim()) {
+    const lettersVal = lettersInput.value.trim();
+    if (wantsLetters && (lettersVal.length === 0 || lettersVal.length > 20)) {
       lettersField.classList.add('has-error');
       valid = false;
     } else {
       lettersField.classList.remove('has-error');
     }
 
-    // Only stop the submit if something's invalid. If it's valid, this
-    // really POSTs to process_order.php (your PHP handler) once it exists —
-    // until then it'll just 404, which is expected.
+    const contactField = document.getElementById('group-contact');
+    const contactVal = document.getElementById('contact_number').value.replace(/[\s-]+/g, '').trim();
+    if (!/^(09|\+639)\d{9}$/.test(contactVal)) {
+      contactField.classList.add('has-error');
+      valid = false;
+    } else {
+      contactField.classList.remove('has-error');
+    }
+
+    const addressField = document.getElementById('group-address');
+    const addressVal = document.getElementById('delivery_address').value.trim();
+    if (addressVal.length < 10 || addressVal.length > 500) {
+      addressField.classList.add('has-error');
+      valid = false;
+    } else {
+      addressField.classList.remove('has-error');
+    }
+
+    const paymentField = document.getElementById('group-payment');
+    if (!document.getElementById('payment_method').value) {
+      paymentField.classList.add('has-error');
+      valid = false;
+    } else {
+      paymentField.classList.remove('has-error');
+    }
+
     if (!valid) {
       e.preventDefault();
     }

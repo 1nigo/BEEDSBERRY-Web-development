@@ -20,14 +20,21 @@ $shopNowHref = !empty($_SESSION['user_id']) ? 'shop.php' : 'custsignup.php';
 
   <div class="main">
 
-    <div class="series-row">
+    <?php
+$seriesList = $pdo->query('SELECT * FROM series WHERE is_active = 1 ORDER BY sort_order ASC')->fetchAll();
+foreach (array_chunk($seriesList, 2) as $row): ?>
+  <div class="series-row">
+    <?php foreach ($row as $s): ?>
       <div class="series-box">
-        <div class="series-title">۶ৎ Pink Series ۶ৎ</div>
+        <div class="series-title"><?= htmlspecialchars($s['display_title']) ?></div>
         <div class="series-gallery">
-          <img src="image/penk2.jpg" alt="Pink Keychain 1">
-          <img src="image/ribbon.jpg" alt="Pink Keychain 2">
+          <img src="<?= htmlspecialchars($s['image_1']) ?>" alt="<?= htmlspecialchars($s['name']) ?> 1">
+          <img src="<?= htmlspecialchars($s['image_2']) ?>" alt="<?= htmlspecialchars($s['name']) ?> 2">
         </div>
       </div>
+    <?php endforeach; ?>
+  </div>
+<?php endforeach; ?>
 
       <div class="series-box">
         <div class="series-title">★ Purple Series ★</div>
