@@ -8,6 +8,7 @@ if (!empty($_SESSION['user_id'])) {
 
 $error   = $_GET['error'] ?? '';
 $signup  = $_GET['signup'] ?? '';
+$flash   = auth_flash_pull();
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -30,6 +31,10 @@ $signup  = $_GET['signup'] ?? '';
         <p style="color:#a85a7b; text-align:center; font-weight:bold;">🍓 Account created! Log in below to start shopping.</p>
       <?php elseif ($error === 'invalid'): ?>
         <p style="color:#d1487a; text-align:center; font-weight:bold;">That email or password didn't match our records.</p>
+      <?php elseif ($error === 'expired'): ?>
+        <p style="color:#d1487a; text-align:center; font-weight:bold;">Your session expired after 30 minutes of inactivity. Please log in again.</p>
+      <?php elseif ($error === 'locked'): ?>
+        <p style="color:#d1487a; text-align:center; font-weight:bold;"><?= htmlspecialchars($flash ?? 'Too many failed login attempts. Please try again later.') ?></p>
       <?php endif; ?>
 
       <form id="loginForm" action="process_login.php" method="POST" novalidate>

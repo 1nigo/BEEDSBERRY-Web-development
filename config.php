@@ -21,8 +21,10 @@ if (APP_ENV === 'production') {
 }
 
 try {
+    $dbPort = defined('DB_PORT') ? (int) DB_PORT : 3306;
+
     $pdo = new PDO(
-        'mysql:host=' . DB_HOST . ';dbname=' . DB_NAME . ';charset=utf8mb4',
+        'mysql:host=' . DB_HOST . ';port=' . $dbPort . ';dbname=' . DB_NAME . ';charset=utf8mb4',
         DB_USER,
         DB_PASS,
         [
@@ -39,22 +41,4 @@ try {
 
 $conn = $pdo;
 
-if (session_status() === PHP_SESSION_NONE) {
-    session_start();
-}
-
-function require_customer_login(): void
-{
-    if (empty($_SESSION['user_id'])) {
-        header('Location: custlogin.php?redirect=order');
-        exit;
-    }
-}
-
-function require_admin_login(): void
-{
-    if (empty($_SESSION['admin_id'])) {
-        header('Location: login.php');
-        exit;
-    }
-}
+require __DIR__ . '/includes/auth.php';

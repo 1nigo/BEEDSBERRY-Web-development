@@ -1,10 +1,9 @@
 <?php
 require __DIR__ . '/config.php';
 
-$wasAdmin = !empty($_SESSION['admin_id']);
+$loginPage = auth_login_page();
 
-$_SESSION = [];
-session_destroy();
+auth_destroy_session();
 
-header('Location: ' . ($wasAdmin ? 'login.php' : 'custlogin.php'));
+header('Location: ' . $loginPage);
 exit;

@@ -1,6 +1,6 @@
 <?php
 require __DIR__ . '/config.php';
-require_admin_login();
+require_admin();
 
 $statTotal = (int)$pdo->query('SELECT COUNT(*) AS c FROM messages')->fetch()['c'];
 $statToday = (int)$pdo->query('SELECT COUNT(*) AS c FROM messages WHERE DATE(created_at) = CURDATE()')->fetch()['c'];
@@ -98,7 +98,7 @@ function concern_class(string $concern): string {
       <p>Once a customer fills out the Contact form, it'll show up right here.</p>
     </div>
 
-    <p class="dashboard-note">Signed in as <?= htmlspecialchars($_SESSION['admin_username'] ?? 'admin') ?> · <a href="logout.php" style="color:#a85a7b;">Log out</a></p>
+    <p class="dashboard-note">Signed in as <?= htmlspecialchars($_SESSION['admin_username'] ?? 'admin') ?> · <a href="logout.php?portal=admin" style="color:#a85a7b;">Log out</a></p>
   </div>
 
   <?php include __DIR__ . '/includes/footer.php'; ?>

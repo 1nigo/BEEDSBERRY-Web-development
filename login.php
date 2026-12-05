@@ -7,6 +7,7 @@ if (!empty($_SESSION['admin_id'])) {
 }
 
 $error = $_GET['error'] ?? '';
+$flash = auth_flash_pull();
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -27,6 +28,10 @@ $error = $_GET['error'] ?? '';
 
       <?php if ($error === 'invalid'): ?>
         <p style="color:#d1487a; text-align:center; font-weight:bold;">That email or password didn't match our records.</p>
+      <?php elseif ($error === 'expired'): ?>
+        <p style="color:#d1487a; text-align:center; font-weight:bold;">Your session expired after 30 minutes of inactivity. Please log in again.</p>
+      <?php elseif ($error === 'locked'): ?>
+        <p style="color:#d1487a; text-align:center; font-weight:bold;"><?= htmlspecialchars($flash ?? 'Too many failed login attempts. Please try again later.') ?></p>
       <?php endif; ?>
 
       <form id="loginForm" action="process_admin_login.php" method="POST" novalidate>

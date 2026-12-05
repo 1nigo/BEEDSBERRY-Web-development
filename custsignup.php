@@ -28,7 +28,9 @@ $error = $_GET['error'] ?? '';
       <?php if ($error === 'exists'): ?>
         <p style="color:#d1487a; text-align:center; font-weight:bold;">That email already has an account — try logging in instead.</p>
       <?php elseif ($error === 'invalid'): ?>
-        <p style="color:#d1487a; text-align:center; font-weight:bold;">Please check your details — make sure your passwords match and are at least 6 characters.</p>
+        <p style="color:#d1487a; text-align:center; font-weight:bold;">Please check your details — make sure all fields are filled in and your passwords match.</p>
+      <?php elseif ($error === 'weak'): ?>
+        <p style="color:#d1487a; text-align:center; font-weight:bold;">Your password must be at least 8 characters and include at least one letter and one number.</p>
       <?php endif; ?>
 
       <form id="signupForm" action="process_signup.php" method="POST" novalidate>
@@ -55,13 +57,13 @@ $error = $_GET['error'] ?? '';
         <div class="form-row">
           <div class="form-group" id="group-password">
             <label for="password">Password</label>
-            <input type="password" id="password" name="password" placeholder="••••••••" minlength="6" required>
-            <span class="form-error">Password must be at least 6 characters.</span>
+            <input type="password" id="password" name="password" placeholder="••••••••" minlength="8" required>
+            <span class="form-error">Use 8+ characters with a letter and a number.</span>
           </div>
 
           <div class="form-group" id="group-confirmPassword">
             <label for="confirmPassword">Confirm Password</label>
-            <input type="password" id="confirmPassword" name="confirmPassword" placeholder="••••••••" minlength="6" required>
+            <input type="password" id="confirmPassword" name="confirmPassword" placeholder="••••••••" minlength="8" required>
             <span class="form-error">Passwords do not match.</span>
           </div>
         </div>

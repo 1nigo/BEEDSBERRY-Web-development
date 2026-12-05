@@ -1,6 +1,6 @@
 <?php
 require __DIR__ . '/config.php';
-require_admin_login();
+require_admin();
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     header('Location: dashboard.php');

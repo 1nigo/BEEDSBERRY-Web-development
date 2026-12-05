@@ -1,6 +1,6 @@
 <?php
 require __DIR__ . '/config.php';
-require_customer_login();
+require_customer();
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     header('Location: order.php');
