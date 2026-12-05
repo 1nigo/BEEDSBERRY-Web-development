@@ -28,5 +28,5 @@ session_regenerate_id(true);
 $_SESSION['admin_id']       = $admin['id'];
 $_SESSION['admin_username'] = $admin['username'];
 
-header('Location: dashboard.php');
+header('Location: admin/index.php');
 exit;

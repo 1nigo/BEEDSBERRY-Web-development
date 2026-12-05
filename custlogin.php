@@ -30,6 +30,8 @@ $signup  = $_GET['signup'] ?? '';
         <p style="color:#a85a7b; text-align:center; font-weight:bold;">🍓 Account created! Log in below to start shopping.</p>
       <?php elseif ($error === 'invalid'): ?>
         <p style="color:#d1487a; text-align:center; font-weight:bold;">That email or password didn't match our records.</p>
+      <?php elseif ($error === 'inactive'): ?>
+        <p style="color:#d1487a; text-align:center; font-weight:bold;">This account is currently deactivated. Please contact us if you think this is a mistake.</p>
       <?php endif; ?>
 
       <form id="loginForm" action="process_login.php" method="POST" novalidate>
