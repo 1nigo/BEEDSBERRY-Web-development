@@ -70,4 +70,4 @@ if (!function_exists('format_peso')) {
     {
         return '₱' . number_format((float) $amount, 2);
     }
-}//add
+}
