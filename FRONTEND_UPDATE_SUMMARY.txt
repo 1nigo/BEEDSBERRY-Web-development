@@ -1,0 +1,42 @@
+BEEDSBERRY FRONT-END UPDATE SUMMARY
+
+DESIGN CONSISTENCY
+- Standardized customer and admin pages around the same BeedsBerry berry/pastel-pink palette.
+- Unified buttons, cards, borders, form fields, alert messages, typography, and spacing.
+- Kept customer and admin navigation role-specific while matching their visual styling.
+- Admin navigation displays both icons and text labels, including on small screens.
+- Added responsive refinements for 1024px, 768px, 480px, and 360px.
+
+CUSTOMER PROFILE
+- Removed the extra shortcut buttons under “Welcome to Your Profile”.
+- Kept labeled profile navigation for Profile Overview, My Orders, Personal Information, Change Password, and Log out.
+- Kept the pink heart default avatar and independently editable profile/cover photo.
+- Replaced the cover photo inline style with a semantic image element and shared CSS.
+- Profile section navigation supports browser Back and Forward.
+
+ORDER FLOW
+- Series is preserved in the hidden form field and submitted unchanged from the selected URL value.
+- Custom theme field is only shown and required for the Custom series.
+- Base price is loaded from active database product records, not a hardcoded JavaScript price table.
+- Layer count is a numeric input limited to 3–12 with visible validation feedback.
+- Server-side order validation remains in process_order.php.
+
+NAVIGATION / CODE QUALITY
+- main.js does not hijack normal links, preserving Ctrl-click, middle-click, open-in-new-tab, and native browser history behavior.
+- Mobile customer menu can close with Escape, after selecting a link, and when returning to desktop width.
+- Initial body visibility is not dependent on JavaScript.
+- Removed inline style attributes from PHP templates.
+- Removed the unused dashboard.js file; no runtime references remain.
+- Admin product client validation follows server constraints for name length, series, non-negative price, accepted image MIME types, and 5 MB image size.
+- Public catalogue and homepage no longer invent sample product prices when the database has no active products.
+
+VALIDATION
+- PHP lint: all 40 PHP files passed.
+- JavaScript syntax: all 7 JavaScript files passed Node syntax checks.
+- CSS brace balance: passed.
+- Inline PHP style attributes: none found.
+- dashboard.js: absent.
+
+IMPORTANT TESTING LIMITATION
+- A live browser/database session was not available in this editing environment. Please test database-backed pages, image uploads, order submission, and visual appearance at 360px, 480px, 768px, and 1024px using the local XAMPP database before deployment.
+- Existing BeedsBerry database data is not deleted by these frontend changes.

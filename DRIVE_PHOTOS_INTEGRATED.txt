@@ -1,0 +1,18 @@
+BEEDSBERRY - USER PHOTO INTEGRATION
+====================================
+All 21 photos from the uploaded Google Drive ZIP are preserved in:
+image/drive_photos/
+
+Homepage:
+- Hero uses the user's finished handmade accessory photo.
+- Collection tiles use Pink and Custom series tray photos.
+- Featured fallback photos use user's finished accessory photos.
+
+Products:
+- Pink, Purple, Blue, and Custom series cards use the corresponding original
+  user-supplied series photographs.
+- Images are shown inside fixed frames with contain behavior to avoid cropping.
+- Existing database image filenames continue to be used when the corresponding
+  image exists in image/.
+
+No database schema or records were changed.

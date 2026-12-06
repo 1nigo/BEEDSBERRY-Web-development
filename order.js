@@ -1,121 +1,84 @@
-const PRICING = {
-  pink:   { base3: 20, base4: 30, base5: 40, extraLayer: 10 },
-  purple: { base3: 20, base4: 30, base5: 40, extraLayer: 10 },
-  blue:   { base3: 20, base4: 30, base5: 40, extraLayer: 10 },
-  custom: { base3: 30, base4: 40, base5: 50, extraLayer: 10 },
-};
-const LETTER_PRICE = 0.25; 
+(() => {
+  'use strict';
+  const form = document.getElementById('orderForm');
+  if (!form) return;
 
-const SERIES_LABELS = {
-  pink: 'Pink series',
-  purple: 'Purple series',
-  blue: 'Blue series',
-  custom: 'Custom',
-};
+  const basePrice = Number(form.dataset.basePrice);
+  const layerFee = Number(form.dataset.layerFee);
+  const letterFee = Number(form.dataset.letterFee);
+  const priceUnavailable = form.dataset.priceUnavailable === '1';
+  const seriesInput = document.getElementById('series');
+  const series = seriesInput ? seriesInput.value : form.dataset.series;
+  const layers = document.getElementById('layers');
+  const letters = document.getElementById('letters');
+  const themeField = document.getElementById('theme-field');
+  const theme = document.getElementById('theme');
+  const money = value => `₱${value.toFixed(2)}`;
 
-function getSeriesFromUrl() {
-  const params = new URLSearchParams(window.location.search);
-  const series = params.get('series');
-  return PRICING[series] ? series : 'pink';
-}
-
-function layerPrice(series, layers) {
-  const rules = PRICING[series];
-  if (layers <= 3) return rules.base3;
-  if (layers === 4) return rules.base4;
-  if (layers === 5) return rules.base5;
-  return rules.base5 + (layers - 5) * rules.extraLayer;
-}
-
-function calculateTotal(series) {
-  const layers = Math.max(3, parseInt(document.getElementById('layers').value, 10) || 3);
-  const wantsLetters = document.querySelector('input[name="letterChoice"]:checked').value === 'yes';
-  const letters = wantsLetters ? document.getElementById('letters').value.trim() : '';
-
-  let total = layerPrice(series, layers);
-  total += letters.length * LETTER_PRICE;
-
-  return total;
-}
-
-function updatePriceDisplay(series) {
-  const total = calculateTotal(series);
-  document.getElementById('priceTotal').textContent = '₱' + total.toFixed(2);
-}
-
-document.addEventListener('DOMContentLoaded', function () {
-  const series = getSeriesFromUrl();
-  document.getElementById('series').value = series;
-  document.getElementById('orderTitle').textContent = SERIES_LABELS[series] + ' — build your charm.ᐟ';
-
-  const isCustom = series === 'custom';
-  document.getElementById('theme-field').style.display = isCustom ? 'block' : 'none';
-  document.getElementById('theme').required = isCustom;
-
-  const lettersField = document.getElementById('letters-field');
-  const lettersInput = document.getElementById('letters');
-  const letterRadios = document.querySelectorAll('input[name="letterChoice"]');
-
-  function syncLettersVisibility() {
-    const wantsLetters = document.querySelector('input[name="letterChoice"]:checked').value === 'yes';
-    lettersField.style.display = wantsLetters ? 'block' : 'none';
-    if (!wantsLetters) {
-      lettersInput.value = '';
-      lettersField.classList.remove('has-error');
-    }
-    updatePriceDisplay(series);
+  const setError = (field, show) => {
+    if (!field) return;
+    field.classList.toggle('has-error', Boolean(show));
+    const control = field.querySelector('input, select, textarea');
+    if (control) control.setAttribute('aria-invalid', show ? 'true' : 'false');
+  };
+  const isCustom = series === 'Custom';
+  if (themeField && theme) {
+    themeField.hidden = !isCustom;
+    theme.required = isCustom;
+    theme.disabled = !isCustom;
   }
 
-  letterRadios.forEach(r => r.addEventListener('change', syncLettersVisibility));
-  document.getElementById('layers').addEventListener('input', () => updatePriceDisplay(series));
-  lettersInput.addEventListener('input', () => updatePriceDisplay(series));
+  function updatePrice() {
+    const count = Number.parseInt(layers.value, 10);
+    const layerCount = Number.isInteger(count) && count >= 3 && count <= 12 ? count : 3;
+    const letterCount = Array.from(letters.value.trim()).length;
+    const customization = Math.max(0, layerCount - 3) * layerFee + letterCount * letterFee;
+    document.getElementById('customPrice').textContent = money(customization);
+    document.getElementById('priceTotal').textContent = money(basePrice + customization);
+  }
 
-  syncLettersVisibility();
+  layers.addEventListener('input', () => {
+    const count = Number(layers.value);
+    setError(document.getElementById('group-layers'), !Number.isInteger(count) || count < 3 || count > 12);
+    updatePrice();
+  });
+  letters.addEventListener('input', () => {
+    setError(letters.closest('.order-field'), Array.from(letters.value).length > 20);
+    updatePrice();
+  });
 
-  document.getElementById('orderForm').addEventListener('submit', function (e) {
-    let valid = true;
+  form.addEventListener('submit', event => {
+    let valid = !priceUnavailable;
+    const count = Number(layers.value);
+    const layerValid = Number.isInteger(count) && count >= 3 && count <= 12;
+    setError(document.getElementById('group-layers'), !layerValid);
+    valid = valid && layerValid;
 
-    const layersField = document.getElementById('group-layers');
-    const layersVal = parseInt(document.getElementById('layers').value, 10);
-    if (!layersVal || layersVal < 3) {
-      layersField.classList.add('has-error');
-      valid = false;
-    } else {
-      layersField.classList.remove('has-error');
-    }
-
-    const beadsField = document.getElementById('group-beads');
-    const beadsVal = document.getElementById('beads').value;
-    if (!beadsVal) {
-      beadsField.classList.add('has-error');
-      valid = false;
-    } else {
-      beadsField.classList.remove('has-error');
-    }
-
+    ['beads', 'contact_number', 'delivery_address', 'payment_method'].forEach(id => {
+      const control = document.getElementById(id);
+      const field = control.closest('.order-field');
+      let okay = control.value.trim() !== '';
+      if (id === 'contact_number') okay = /^09\d{9}$/.test(control.value.replace(/[\s-]/g, ''));
+      if (id === 'delivery_address') okay = control.value.trim().length >= 8;
+      setError(field, !okay);
+      valid = valid && okay;
+    });
     if (isCustom) {
-      const themeField = document.getElementById('theme-field');
-      if (!document.getElementById('theme').value.trim()) {
-        themeField.classList.add('has-error');
-        valid = false;
-      } else {
-        themeField.classList.remove('has-error');
-      }
+      const okay = Boolean(theme.value.trim());
+      setError(themeField, !okay);
+      valid = valid && okay;
     }
+    const lettersOkay = Array.from(letters.value).length <= 20;
+    setError(letters.closest('.order-field'), !lettersOkay);
+    valid = valid && lettersOkay;
 
-    const wantsLetters = document.querySelector('input[name="letterChoice"]:checked').value === 'yes';
-    if (wantsLetters && !lettersInput.value.trim()) {
-      lettersField.classList.add('has-error');
-      valid = false;
-    } else {
-      lettersField.classList.remove('has-error');
-    }
-
-    // Only stop the submit if something's invalid. If it's valid, this
-    // really POSTs to process_order.php (your PHP handler) once it exists —
-    // until then it'll just 404, which is expected.
     if (!valid) {
-      e.preventDefault();
+      event.preventDefault();
+      const firstError = form.querySelector('.order-field.has-error input, .order-field.has-error select, .order-field.has-error textarea');
+      if (firstError) firstError.focus();
+      const summary = document.getElementById('order-client-error');
+      if (summary) summary.hidden = false;
     }
   });
-});
+  updatePrice();
+})();
