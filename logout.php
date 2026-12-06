@@ -6,5 +6,5 @@ $wasAdmin = !empty($_SESSION['admin_id']);
 $_SESSION = [];
 session_destroy();
 
-header('Location: ' . ($wasAdmin ? 'login.php' : 'custlogin.php'));
+header('Location: ' . ($wasAdmin ? 'login.php' : 'beedsberryHome.php'));
 exit;

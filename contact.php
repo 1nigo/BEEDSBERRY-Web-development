@@ -15,7 +15,7 @@ if (!empty($_SESSION['flash_contact'])) {
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Beedsberry | Contact</title>
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=20261206-admin-shell">
 </head>
 
 <body>
@@ -29,7 +29,7 @@ if (!empty($_SESSION['flash_contact'])) {
 
       <?php if (!$success): ?>
       <?php if (($_GET['error'] ?? '') === 'invalid'): ?>
-        <p style="color:#d1487a; text-align:center; font-weight:bold;">Please fill in every field with a valid value and try again.</p>
+        <p class="form-error-message" role="alert">Please fill in every field with a valid value and try again.</p>
       <?php endif; ?>
       <form id="contactForm" action="process_contact.php" method="POST" novalidate>
         <div class="form-row">

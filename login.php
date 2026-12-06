@@ -14,7 +14,7 @@ $error = $_GET['error'] ?? '';
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Beedsberry | Admin Login</title>
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=20261206-profile-admin-mobilefix">
 </head>
 
 <body>
@@ -26,7 +26,7 @@ $error = $_GET['error'] ?? '';
       <p class="form-sub">Log in to access your cozy dashboard 🍓</p>
 
       <?php if ($error === 'invalid'): ?>
-        <p style="color:#d1487a; text-align:center; font-weight:bold;">That email or password didn't match our records.</p>
+        <p class="form-error-message" role="alert">That email or password didn't match our records.</p>
       <?php endif; ?>
 
       <form id="loginForm" action="process_admin_login.php" method="POST" novalidate>
