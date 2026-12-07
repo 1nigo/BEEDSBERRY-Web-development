@@ -32,7 +32,13 @@ if ($orderId > 0) {
     </div>
   </div>
 
-  <?php $footerLink = !empty($_SESSION['user_id']) ? ['label' => 'Log out', 'href' => 'logout.php'] : null; include __DIR__ . '/includes/footer.php'; ?>
+<?php
+$footerLink = !empty($_SESSION['user_id'])
+    ? ['label' => 'Log out', 'href' => 'logout.php']
+    : null;
+
+include __DIR__ . '/includes/footer.php';
+?>
 
   <script src="main.js"></script>
 </body>

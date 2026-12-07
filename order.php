@@ -35,6 +35,7 @@ $showError = ($_GET['error'] ?? '') !== '' ? ($_GET['error'] ?? '') : '';
       <?php endif; ?>
 
       <form id="orderForm" action="process_order.php" method="POST" novalidate>
+        <?= csrf_field() ?>
         <input type="hidden" id="series" name="series" value="<?= htmlspecialchars($series) ?>">
 
         <div class="order-field" id="group-layers">
@@ -85,7 +86,10 @@ $showError = ($_GET['error'] ?? '') !== '' ? ($_GET['error'] ?? '') : '';
     </div>
   </div>
 
-  <?php $footerLink = ['label' => 'Log out', 'href' => 'logout.php']; include __DIR__ . '/includes/footer.php'; ?>
+<?php
+$footerLink = ['label' => 'Log out', 'href' => 'logout.php'];
+include __DIR__ . '/includes/footer.php';
+?>
 
   <script src="main.js"></script>
   <script src="order.js"></script>

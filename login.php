@@ -35,6 +35,7 @@ $flash = auth_flash_pull();
       <?php endif; ?>
 
       <form id="loginForm" action="process_admin_login.php" method="POST" novalidate>
+        <?= csrf_field() ?>
         <div class="form-group" id="group-email">
           <label for="email">Email Address</label>
           <input type="email" id="email" name="email" placeholder="you@gmail.com" required>

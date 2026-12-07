@@ -2,9 +2,11 @@
 require __DIR__ . '/config.php';
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    header('Location: login.php');
-    exit;
+    http_response_code(405);
+    exit('Method not allowed.');
 }
+
+require_csrf();
 
 $email    = trim($_POST['email'] ?? '');
 $password = $_POST['password'] ?? '';

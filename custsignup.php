@@ -34,6 +34,7 @@ $error = $_GET['error'] ?? '';
       <?php endif; ?>
 
       <form id="signupForm" action="process_signup.php" method="POST" novalidate>
+        <?= csrf_field() ?>
         <div class="form-row">
           <div class="form-group" id="group-firstName">
             <label for="firstName">First Name</label>

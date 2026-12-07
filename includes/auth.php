@@ -33,8 +33,8 @@ function auth_portal(): string
     $script = basename($_SERVER['SCRIPT_NAME'] ?? '');
 
     if ($script === 'logout.php') {
-        $portal = (($_GET['portal'] ?? '') === 'admin') ? 'admin' : 'customer';
-    } else {
+    $portal = (($_POST['portal'] ?? $_GET['portal'] ?? '') === 'admin') ? 'admin' : 'customer';
+} else {
         $portal = in_array($script, AUTH_ADMIN_SCRIPTS, true) ? 'admin' : 'customer';
     }
 

@@ -60,7 +60,10 @@ $activePage = 'products';
     </div>
   </div>
 
-  <?php $footerLink = ['label' => 'Log out', 'href' => 'logout.php']; include __DIR__ . '/includes/footer.php'; ?>
+<?php
+$footerLink = ['label' => 'Log out', 'href' => 'logout.php'];
+include __DIR__ . '/includes/footer.php';
+?>
 
   <script src="main.js"></script>
 </body>

@@ -66,6 +66,7 @@ function concern_class(string $concern): string {
         <option value="Other">Other</option>
       </select>
       <form action="clear_messages.php" method="POST" onsubmit="return confirm('Delete ALL messages? This cannot be undone.');">
+        <?= csrf_field() ?>
         <button type="submit" class="btn-clear-all" id="clearAllBtn">Clear All ᐟ.</button>
       </form>
     </div>
@@ -85,6 +86,7 @@ function concern_class(string $concern): string {
             <span><?= htmlspecialchars(date('M j, Y g:ia', strtotime($m['created_at']))) ?></span>
             <form action="delete_message.php" method="POST" onsubmit="return confirm('Delete this message?');">
               <input type="hidden" name="id" value="<?= (int)$m['id'] ?>">
+              <?= csrf_field() ?>
               <button type="submit" class="msg-delete">Delete</button>
             </form>
           </div>
@@ -98,7 +100,14 @@ function concern_class(string $concern): string {
       <p>Once a customer fills out the Contact form, it'll show up right here.</p>
     </div>
 
-    <p class="dashboard-note">Signed in as <?= htmlspecialchars($_SESSION['admin_username'] ?? 'admin') ?> · <a href="logout.php?portal=admin" style="color:#a85a7b;">Log out</a></p>
+    <p class="dashboard-note">
+    Signed in as <?= htmlspecialchars($_SESSION['admin_username'] ?? 'admin') ?> ·
+    <form action="logout.php" method="POST" style="display:inline;">
+    <?= csrf_field() ?>
+    <input type="hidden" name="portal" value="admin">
+    <button type="submit" style="color:#a85a7b; background:none; border:none; cursor:pointer;">Log out</button>
+</form>
+</p>
   </div>
 
   <?php include __DIR__ . '/includes/footer.php'; ?>

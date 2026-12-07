@@ -38,6 +38,7 @@ $flash   = auth_flash_pull();
       <?php endif; ?>
 
       <form id="loginForm" action="process_login.php" method="POST" novalidate>
+        <?= csrf_field() ?>
         <?php if (($_GET['redirect'] ?? '') === 'order'): ?>
         <input type="hidden" name="redirect" value="order">
         <?php endif; ?>

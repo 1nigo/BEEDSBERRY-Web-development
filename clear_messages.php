@@ -3,9 +3,11 @@ require __DIR__ . '/config.php';
 require_admin();
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    header('Location: dashboard.php');
-    exit;
+    http_response_code(405);
+    exit('Method not allowed.');
 }
+
+require_csrf();
 
 $pdo->exec('DELETE FROM messages');
 
