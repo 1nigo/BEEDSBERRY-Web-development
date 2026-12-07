@@ -1,0 +1,18 @@
+BEEDSBERRY GUEST + CUSTOMER NAVIGATION FIX
+
+What was fixed:
+- Restored visible navigation icons and text labels on guest and customer pages.
+- Overrode the legacy global `nav span { display:none!important }` rule only for the shared site navigation.
+- Kept desktop navigation horizontal and fully visible.
+- Kept the mobile Menu button and expandable navigation at 768px and below.
+- Preserved native anchor behavior (Ctrl-click, middle-click, Back/Forward).
+- Updated stylesheet query strings to avoid stale cached CSS.
+
+Install:
+1. Back up your current project folder.
+2. Extract this archive.
+3. Copy the contents of the `beedsberry` folder over your existing project folder in htdocs.
+4. Do not re-import SQL; this is a CSS/navigation fix only.
+5. Restart Apache and hard-refresh the browser with Ctrl+Shift+R.
+
+No database changes are included.

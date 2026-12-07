@@ -60,18 +60,3 @@ INSERT INTO admins (username, email, password_hash) VALUES
 UPDATE admins
 SET password_hash = '$2y$10$q0N1O.UZGHpZYjlJO9n1CucimWIauSAc12IZ9eNiPQyylv.x7/clK'
 WHERE id = 1;
-
-select * from order_items;
-
-##---- example 1 : /W INPUT PARAMETER
-
-DELIMITER //
-CREATE PROCEDURE product_procedures (IN customer_name VARCHAR (100))
-BEGIN
-	SELECT *
-    FROM 
-    WHERE 
-END//
-
-
-

@@ -32,6 +32,6 @@ $redirect = $_POST['redirect'] ?? '';
 if ($redirect === 'order') {
     header('Location: order.php');
 } else {
-    header('Location: shop.php');
+    header('Location: products.php');
 }
 exit;

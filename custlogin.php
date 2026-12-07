@@ -2,62 +2,11 @@
 require __DIR__ . '/config.php';
 
 if (!empty($_SESSION['user_id'])) {
-    header('Location: shop.php');
+    header('Location: products.php');
     exit;
 }
 
 $error   = $_GET['error'] ?? '';
 $signup  = $_GET['signup'] ?? '';
 ?>
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Beedsberry | Login</title>
-  <link rel="stylesheet" href="style.css">
-</head>
-
-<body>
-  <?php $activePage = ''; include __DIR__ . '/includes/header.php'; ?>
-
-  <div class="contact-form-section">
-    <div class="contact-form-card">
-      <h2>Welcome Back.ᐟ</h2>
-      <p class="form-sub">Log in to shop once again :3 🍓</p>
-
-      <?php if ($signup === 'success'): ?>
-        <p style="color:#a85a7b; text-align:center; font-weight:bold;">🍓 Account created! Log in below to start shopping.</p>
-      <?php elseif ($error === 'invalid'): ?>
-        <p style="color:#d1487a; text-align:center; font-weight:bold;">That email or password didn't match our records.</p>
-      <?php endif; ?>
-
-      <form id="loginForm" action="process_login.php" method="POST" novalidate>
-        <?php if (($_GET['redirect'] ?? '') === 'order'): ?>
-        <input type="hidden" name="redirect" value="order">
-        <?php endif; ?>
-        <div class="form-group" id="group-email">
-          <label for="email">Email Address</label>
-          <input type="email" id="email" name="email" placeholder="you@gmail.com" required>
-          <span class="form-error">Please enter a valid email address.</span>
-        </div>
-
-        <div class="form-group" id="group-password">
-          <label for="password">Password</label>
-          <input type="password" id="password" name="password" placeholder="••••••••" required>
-          <span class="form-error">Please enter your password.</span>
-        </div>
-
-        <button type="submit" class="form-submit">Log In ʚɞ</button>
-      </form>
-
-    </div>
-     <p class="contact-other-ways">Don't have an account? <a href="custsignup.php">Sign up here</a>.ᐟ</p>
-  </div>
-
-  <?php $footerLink = ['label' => 'Admin', 'href' => 'login.php']; include __DIR__ . '/includes/footer.php'; ?>
-
-  <script src="main.js"></script>
-  <script src="login.js"></script>
-</body>
-</html>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>BeedsBerry | Login</title><link rel="stylesheet" href="style.css?v=20261206-profile-admin-mobilefix"></head><body><?php $activePage=''; include __DIR__.'/includes/header.php'; ?><main class="auth-page"><section class="auth-card"><div class="auth-fruit">🍓</div><h1>Welcome Back! ♡</h1><p>Log in to your BeedsBerry account</p><?php if ($signup === 'success'): ?><p class="notice">Account created! Log in below.</p><?php elseif ($error === 'invalid'): ?><p class="error-note">Email or password doesn't match our records.</p><?php endif;?><form id="loginForm" action="process_login.php" method="POST"><?php if (($_GET['redirect'] ?? '') === 'order'): ?><input type="hidden" name="redirect" value="order"><?php endif;?><label>Email Address</label><input type="email" name="email" placeholder="✉  Email Address" required><label>Password</label><input type="password" name="password" placeholder="♙  Password" required><div class="auth-options"><label class="remember"><input type="checkbox" name="remember"> Remember me</label><a href="custlogin.php">Forgot password?</a></div><button class="pink-button full" type="submit">Login ♡</button></form><p class="auth-switch">or</p><a class="auth-secondary" href="custsignup.php">Create an Account</a><a class="back-home" href="beedsberryHome.php">← Back to Home</a></section></main><?php include __DIR__.'/includes/footer.php'; ?><script src="main.js" defer></script></body></html>
