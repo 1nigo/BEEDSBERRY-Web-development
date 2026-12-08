@@ -289,7 +289,7 @@ function bb_order_status_class($status)
             <div class="profile-view-heading">
                 <div>
                     <h2>Change Password</h2>
-                    <p>Choose a password with at least 6 characters.</p>
+                    <p>Choose a password with at least 8 characters, including a letter and a number.</p>
                 </div>
                 <a class="text-back" href="profile.php?view=overview"
                    data-profile-view="overview">← Profile Overview</a>
@@ -312,12 +312,12 @@ function bb_order_status_class($status)
 
                 <label for="newPassword">New Password</label>
                 <input id="newPassword" type="password"
-                       name="new_password" minlength="6"
+                       name="new_password" minlength="8"
                        autocomplete="new-password" required>
 
                 <label for="confirmPassword">Confirm New Password</label>
                 <input id="confirmPassword" type="password"
-                       name="confirm_password" minlength="6"
+                       name="confirm_password" minlength="8"
                        autocomplete="new-password" required>
 
                 <button class="pink-button" type="submit">Update Password ♡</button>

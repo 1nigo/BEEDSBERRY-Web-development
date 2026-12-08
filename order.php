@@ -1,15 +1,35 @@
-
 <?php
 require __DIR__ . '/config.php';
 require_customer();
 $activePage = 'products';
 
-$series = isset($_GET['series']) ? (string)$_GET['series'] : 'Pink';
-$allowedSeries = ['Pink', 'Purple', 'Blue', 'Custom'];
-$validSeries = in_array($series, $allowedSeries, true);
+$dbSeries = [];
+try {
+    $sRows = $pdo->query('SELECT DISTINCT series FROM products WHERE is_active = 1 AND series IS NOT NULL AND series <> "" ORDER BY series')->fetchAll();
+    foreach ($sRows as $r) {
+        $dbSeries[] = (string)$r['series'];
+    }
+} catch (Throwable $e) {
+    $dbSeries = [];
+}
+$allowedSeries = !empty($dbSeries) ? $dbSeries : ['Pink', 'Purple', 'Blue', 'Custom'];
 
-if (!$validSeries) {
-    $series = 'Pink';
+$beadOptions = [];
+try {
+    $bRows = $pdo->query('SELECT name FROM bead_types WHERE is_active = 1 ORDER BY sort_order ASC, id ASC')->fetchAll();
+    foreach ($bRows as $r) {
+        $beadOptions[] = (string)$r['name'];
+    }
+} catch (Throwable $e) {
+    $beadOptions = [];
+}
+if (empty($beadOptions)) {
+    $beadOptions = ['Glass', 'Metal', 'Acrylic', 'Gemstone'];
+}
+
+$series = isset($_GET['series']) ? trim((string)$_GET['series']) : $allowedSeries[0];
+if (!in_array($series, $allowedSeries, true)) {
+    $series = $allowedSeries[0];
 }
 
 $priceStmt = $pdo->prepare('SELECT MIN(price) FROM products WHERE series = ? AND is_active = 1');
@@ -25,15 +45,18 @@ if ($basePrice === false || $basePrice === null) {
 }
 
 $images = [
-    'Pink' => 'pink_series.jpg',
+    'Pink'   => 'pink_series.jpg',
     'Purple' => 'purple_series.jpg',
-    'Blue' => 'blue_series.jpg',
-    'Custom' => 'custom_series.jpg'
+    'Blue'   => 'blue_series.jpg',
+    'Custom' => 'custom_series.jpg',
 ];
+$seriesImg = $images[$series] ?? 'pink_series.jpg';
 
 $layerFee = 10.00;
 $letterFee = 0.25;
 $error = $_GET['error'] ?? '';
+$validationErrors = $_SESSION['order_errors'] ?? [];
+unset($_SESSION['order_errors']);
 ?>
 <!doctype html>
 <html lang="en">
@@ -53,7 +76,13 @@ $error = $_GET['error'] ?? '';
         <p>Personalize your handmade bead accessory.</p>
     </header>
 
-    <?php if ($error): ?>
+    <?php if (!empty($validationErrors)): ?>
+        <div class="error-note" role="alert">
+            <?php foreach ($validationErrors as $msg): ?>
+                <div>• <?= htmlspecialchars((string)$msg, ENT_QUOTES, 'UTF-8') ?></div>
+            <?php endforeach; ?>
+        </div>
+    <?php elseif ($error): ?>
         <p class="error-note" role="alert">
             <?= $error === 'server'
                 ? 'We could not save your order. Please try again.'
@@ -69,7 +98,7 @@ $error = $_GET['error'] ?? '';
         </p>
     <?php endif; ?>
 
-        <form
+    <form
         id="orderForm"
         action="process_order.php"
         method="post"
@@ -94,7 +123,7 @@ $error = $_GET['error'] ?? '';
                 </div>
 
                 <div class="selected-series">
-                    <img src="image/<?= htmlspecialchars($images[$series], ENT_QUOTES, 'UTF-8') ?>" alt="">
+                    <img src="image/<?= htmlspecialchars($seriesImg, ENT_QUOTES, 'UTF-8') ?>" alt="">
                     <div>
                         <strong><?= htmlspecialchars($series, ENT_QUOTES, 'UTF-8') ?> Series</strong>
                         <p>Elegant and timeless.</p>
@@ -120,10 +149,9 @@ $error = $_GET['error'] ?? '';
                         <label for="beads">♡ Bead Type</label>
                         <select id="beads" name="beads" required>
                             <option value="" selected disabled>Select bead type...</option>
-                            <option>Glass</option>
-                            <option>Metal</option>
-                            <option>Acrylic</option>
-                            <option>Gemstone</option>
+                            <?php foreach ($beadOptions as $b): ?>
+                                <option value="<?= htmlspecialchars($b, ENT_QUOTES, 'UTF-8') ?>"><?= htmlspecialchars($b, ENT_QUOTES, 'UTF-8') ?></option>
+                            <?php endforeach; ?>
                         </select>
                         <small class="field-error">Please choose a bead type.</small>
                     </div>
