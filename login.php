@@ -1,3 +1,4 @@
+
 <?php
 require __DIR__ . '/config.php';
 
@@ -27,19 +28,16 @@ $flash = auth_flash_pull();
       <p class="form-sub">Log in to access your cozy dashboard 🍓</p>
 
       <?php if ($error === 'invalid'): ?>
-<<<<<<< HEAD
         <p class="form-error-message" role="alert">That email or password didn't match our records.</p>
-=======
-        <p style="color:#d1487a; text-align:center; font-weight:bold;">That email or password didn't match our records.</p>
       <?php elseif ($error === 'expired'): ?>
-        <p style="color:#d1487a; text-align:center; font-weight:bold;">Your session expired after 30 minutes of inactivity. Please log in again.</p>
+        <p class="form-error-message" role="alert">Your session expired after 30 minutes of inactivity. Please log in again.</p>
       <?php elseif ($error === 'locked'): ?>
-        <p style="color:#d1487a; text-align:center; font-weight:bold;"><?= htmlspecialchars($flash ?? 'Too many failed login attempts. Please try again later.') ?></p>
->>>>>>> Gege
+        <p class="form-error-message" role="alert"><?= htmlspecialchars($flash ?? 'Too many failed login attempts. Please try again later.', ENT_QUOTES, 'UTF-8') ?></p>
       <?php endif; ?>
 
       <form id="loginForm" action="process_admin_login.php" method="POST" novalidate>
-        <?= csrf_field() ?>
+    <?= csrf_field() ?>
+
         <div class="form-group" id="group-email">
           <label for="email">Email Address</label>
           <input type="email" id="email" name="email" placeholder="you@gmail.com" required>
@@ -54,9 +52,9 @@ $flash = auth_flash_pull();
 
         <button type="submit" class="form-submit">Log In ʚɞ</button>
       </form>
-
     </div>
-     <p class="contact-other-ways">Need an admin account? Reach out to the shop owner directly — there's no public sign-up for this login.ᐟ</p>
+
+    <p class="contact-other-ways">Need an admin account? Reach out to the shop owner directly — there's no public sign-up for this login.ᐟ</p>
   </div>
 
   <?php include __DIR__ . '/includes/footer.php'; ?>

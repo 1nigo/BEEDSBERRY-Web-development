@@ -9,13 +9,20 @@ const AUTH_ADMIN_SESSION_NAME    = 'BEEDSBERRY_ADMIN_SESS';
 const AUTH_IDLE_TIMEOUT          = 1800;
 const AUTH_MAX_ATTEMPTS          = 5;
 const AUTH_LOCK_MINUTES          = 15;
-const AUTH_ADMIN_SCRIPTS         = [
+const AUTH_ADMIN_SCRIPTS = [
     'login.php',
     'process_admin_login.php',
     'dashboard.php',
     'clear_messages.php',
     'delete_message.php',
+    'admin-orders.php',
+    'admin-order-details.php',
+    'admin-customers.php',
+    'admin-products.php',
+    'admin-messages.php',
+    'admin-accounts.php',
 ];
+
 
 function auth_portal(): string
 {

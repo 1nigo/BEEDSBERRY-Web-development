@@ -1,21 +1,38 @@
+
 <?php
 require __DIR__ . '/config.php';
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     http_response_code(405);
+    header('Allow: POST');
     exit('Method not allowed.');
 }
 
 require_csrf();
 
-<<<<<<< HEAD
-header('Location: ' . ($wasAdmin ? 'login.php' : 'beedsberryHome.php'));
-exit;
-=======
-$loginPage = auth_login_page();
+$portal = $_POST['portal'] ?? 'customer';
+
+if (!in_array($portal, ['admin', 'customer'], true)) {
+    http_response_code(400);
+    exit('Invalid logout request.');
+}
+
+if ($portal === 'admin' && empty($_SESSION['admin_id'])) {
+    http_response_code(403);
+    exit('Unauthorized.');
+}
+
+if ($portal === 'customer' && empty($_SESSION['user_id'])) {
+    http_response_code(403);
+    exit('Unauthorized.');
+}
 
 auth_destroy_session();
 
-header('Location: ' . $loginPage);
+if ($portal === 'admin') {
+    header('Location: login.php');
+} else {
+    header('Location: beedsberryHome.php');
+}
+
 exit;
->>>>>>> Gege
