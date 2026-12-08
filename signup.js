@@ -27,7 +27,7 @@ document.addEventListener('DOMContentLoaded', function () {
     const passwordGroup = password.closest('.form-group');
     const confirmGroup = confirmPassword.closest('.form-group');
 
-    if (password.value.length < 6) {
+    if (password.value.length < 8 || !/[A-Za-z]/.test(password.value) || !/[0-9]/.test(password.value)) {
       passwordGroup.classList.add('has-error');
       valid = false;
     } else {

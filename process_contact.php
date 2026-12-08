@@ -6,6 +6,8 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     exit;
 }
 
+require_csrf();
+
 $firstName = trim($_POST['firstName'] ?? '');
 $lastName  = trim($_POST['lastName'] ?? '');
 $email     = trim($_POST['email'] ?? '');

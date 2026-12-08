@@ -32,6 +32,7 @@ if (!empty($_SESSION['flash_contact'])) {
         <p class="form-error-message" role="alert">Please fill in every field with a valid value and try again.</p>
       <?php endif; ?>
       <form id="contactForm" action="process_contact.php" method="POST" novalidate>
+        <?= csrf_field() ?>
         <div class="form-row">
           <div class="form-group" id="group-firstName">
             <label for="firstName">First Name</label>

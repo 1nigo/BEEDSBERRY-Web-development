@@ -7,6 +7,7 @@ if (!empty($_SESSION['admin_id'])) {
 }
 
 $error = $_GET['error'] ?? '';
+$flash = auth_flash_pull();
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -26,10 +27,19 @@ $error = $_GET['error'] ?? '';
       <p class="form-sub">Log in to access your cozy dashboard 🍓</p>
 
       <?php if ($error === 'invalid'): ?>
+<<<<<<< HEAD
         <p class="form-error-message" role="alert">That email or password didn't match our records.</p>
+=======
+        <p style="color:#d1487a; text-align:center; font-weight:bold;">That email or password didn't match our records.</p>
+      <?php elseif ($error === 'expired'): ?>
+        <p style="color:#d1487a; text-align:center; font-weight:bold;">Your session expired after 30 minutes of inactivity. Please log in again.</p>
+      <?php elseif ($error === 'locked'): ?>
+        <p style="color:#d1487a; text-align:center; font-weight:bold;"><?= htmlspecialchars($flash ?? 'Too many failed login attempts. Please try again later.') ?></p>
+>>>>>>> Gege
       <?php endif; ?>
 
       <form id="loginForm" action="process_admin_login.php" method="POST" novalidate>
+        <?= csrf_field() ?>
         <div class="form-group" id="group-email">
           <label for="email">Email Address</label>
           <input type="email" id="email" name="email" placeholder="you@gmail.com" required>

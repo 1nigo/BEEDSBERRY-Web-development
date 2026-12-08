@@ -1,11 +1,13 @@
 <?php
 require __DIR__ . '/config.php';
-require_customer_login();
+require_customer();
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    header('Location: order.php');
-    exit;
+    http_response_code(405);
+    exit('Method not allowed.');
 }
+
+require_csrf();
 
 $userId  = $_SESSION['user_id']; 
 $series  = $_POST['series'] ?? '';
