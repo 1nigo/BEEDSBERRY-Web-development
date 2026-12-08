@@ -1,5 +1,8 @@
+
 <?php
-require __DIR__.'/config.php';
-if (empty($_SESSION['user_id'])) { header('Location: custlogin.php'); exit; }
+require __DIR__ . '/config.php';
+require_customer();
+
 header('Location: products.php');
 exit;
+
