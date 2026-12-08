@@ -2188,3 +2188,9 @@ body.admin-body .admin-main td.wrap,body.admin-body .admin-main td:has(.product-
   .section-title { gap: 10px !important; }
   .section-title h2 { max-width: min(100%, 230px) !important; text-align: center !important; }
 }
+
+/* Log out is now a POST form button: make it look like the other nav links */
+.site-nav .nav-logout-form{display:contents}
+.site-nav button.nav-item{background:transparent;border:0;font-family:inherit;cursor:pointer}
+.site-nav button.nav-item span{display:inline!important}
+@media(max-width:768px){.site-nav button.nav-item{background:#fffafd;width:100%}}
