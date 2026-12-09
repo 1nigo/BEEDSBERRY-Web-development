@@ -11,18 +11,7 @@ const AUTH_MAX_ATTEMPTS          = 5;
 const AUTH_LOCK_MINUTES          = 15;
 const AUTH_ADMIN_SCRIPTS = [
     'login.php',
-    'process_admin_login.php',
-    'dashboard.php',
-    'clear_messages.php',
-    'delete_message.php',
-    'admin-orders.php',
-    'admin-order-details.php',
-    'admin-customers.php',
-    'admin-products.php',
-    'admin-messages.php',
-    'admin-accounts.php',
 ];
-
 
 function auth_portal(): string
 {
@@ -37,11 +26,14 @@ function auth_portal(): string
         return $portal;
     }
 
-    $script = basename($_SERVER['SCRIPT_NAME'] ?? '');
+    $scriptPath = str_replace('\\', '/', $_SERVER['SCRIPT_NAME'] ?? '');
+    $script     = basename($scriptPath);
 
     if ($script === 'logout.php') {
-    $portal = (($_POST['portal'] ?? $_GET['portal'] ?? '') === 'admin') ? 'admin' : 'customer';
-} else {
+        $portal = (($_POST['portal'] ?? $_GET['portal'] ?? '') === 'admin') ? 'admin' : 'customer';
+    } elseif (strpos($scriptPath, '/admin/') !== false) {
+        $portal = 'admin';
+    } else {
         $portal = in_array($script, AUTH_ADMIN_SCRIPTS, true) ? 'admin' : 'customer';
     }
 
@@ -50,7 +42,7 @@ function auth_portal(): string
 
 function auth_login_page(): string
 {
-    return auth_portal() === 'admin' ? 'login.php' : 'custlogin.php';
+    return 'custlogin.php';
 }
 
 function auth_identity_key(): string
@@ -143,7 +135,7 @@ function require_customer(): void
 function require_admin(): void
 {
     if (auth_portal() !== 'admin' || empty($_SESSION['admin_id'])) {
-        header('Location: login.php');
+        header('Location: ' . (strpos(str_replace('\\', '/', $_SERVER['SCRIPT_NAME'] ?? ''), '/admin/') !== false ? '../custlogin.php' : 'custlogin.php'));
         exit;
     }
 }
@@ -169,6 +161,24 @@ function auth_login_customer(array $user): void
 
 function auth_login_admin(array $admin): void
 {
+    if (session_name() !== AUTH_ADMIN_SESSION_NAME) {
+        auth_destroy_session();
+        ini_set('session.use_strict_mode', '1');
+        ini_set('session.use_only_cookies', '1');
+        ini_set('session.use_trans_sid', '0');
+        ini_set('session.gc_maxlifetime', (string) (AUTH_IDLE_TIMEOUT * 2));
+        session_name(AUTH_ADMIN_SESSION_NAME);
+        session_set_cookie_params([
+            'lifetime' => 0,
+            'path'     => '/',
+            'domain'   => '',
+            'secure'   => (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off'),
+            'httponly' => true,
+            'samesite' => 'Strict',
+        ]);
+        session_start();
+    }
+
     session_regenerate_id(true);
 
     $_SESSION['admin_id']       = (int) $admin['id'];

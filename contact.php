@@ -31,25 +31,28 @@ if (!empty($_SESSION['flash_contact'])) {
       <?php if (($_GET['error'] ?? '') === 'invalid'): ?>
         <p class="form-error-message" role="alert">Please fill in every field with a valid value and try again.</p>
       <?php endif; ?>
+      <?php if (($_GET['error'] ?? '') === 'toolong'): ?>
+        <p class="form-error-message" role="alert">One of your entries is too long. Names up to 100 characters, email up to 255, message up to 2000.</p>
+      <?php endif; ?>
       <form id="contactForm" action="process_contact.php" method="POST" novalidate>
         <?= csrf_field() ?>
         <div class="form-row">
           <div class="form-group" id="group-firstName">
             <label for="firstName">First Name</label>
-            <input type="text" id="firstName" name="firstName" placeholder="Serena" required>
+            <input type="text" id="firstName" name="firstName" placeholder="Serena" maxlength="100" required>
             <span class="form-error">Please enter your first name.</span>
           </div>
 
           <div class="form-group" id="group-lastName">
             <label for="lastName">Last Name</label>
-            <input type="text" id="lastName" name="lastName" placeholder="Dela Cruz" required>
+            <input type="text" id="lastName" name="lastName" placeholder="Dela Cruz" maxlength="100" required>
             <span class="form-error">Please enter your last name.</span>
           </div>
         </div>
 
         <div class="form-group" id="group-email">
           <label for="email">Email Address</label>
-          <input type="email" id="email" name="email" placeholder="you@gmail.com" required>
+          <input type="email" id="email" name="email" placeholder="you@gmail.com" maxlength="255" required>
           <span class="form-error">Please enter a valid email address.</span>
         </div>
 
@@ -68,8 +71,15 @@ if (!empty($_SESSION['flash_contact'])) {
 
         <div class="form-group" id="group-message">
           <label for="message">Message</label>
-          <textarea id="message" name="message" placeholder="Tell us more here.ᐟ" required></textarea>
+          <textarea id="message" name="message" placeholder="Tell us more here.ᐟ" maxlength="2000" required></textarea>
           <span class="form-error">Please write a short message.</span>
+        </div>
+
+        
+        <!-- Honeypot: hidden from people, tempting for bots. Leave empty. -->
+        <div style="position:absolute;left:-10000px;top:auto;width:1px;height:1px;overflow:hidden;" aria-hidden="true">
+          <label for="website">Leave this field empty</label>
+          <input type="text" id="website" name="website" tabindex="-1" autocomplete="off" value="">
         </div>
 
         <button type="submit" class="form-submit">Send Message ʚɞ</button>
@@ -102,7 +112,7 @@ if (!empty($_SESSION['flash_contact'])) {
     </div>
   </div>
 
-<?php $footerLink = ['label' => 'Admin', 'href' => 'login.php']; include __DIR__ . '/includes/footer.php'; ?>
+<?php include __DIR__ . '/includes/footer.php'; ?>
 
   <script src="main.js"></script>
   <?php if (!$success): ?><script src="contact.js"></script><?php endif; ?>
