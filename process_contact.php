@@ -6,23 +6,54 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     exit;
 }
 
-$firstName = trim($_POST['firstName'] ?? '');
-$lastName  = trim($_POST['lastName'] ?? '');
-$email     = trim($_POST['email'] ?? '');
-$concern   = $_POST['concern'] ?? '';
-$message   = trim($_POST['message'] ?? '');
+require_csrf();
+
+const MAX_NAME    = 100;
+const MAX_EMAIL   = 255;
+const MAX_MESSAGE = 2000;
+
+function post_str(string $key): string
+{
+    $v = $_POST[$key] ?? '';
+    return is_string($v) ? trim($v) : '';
+}
+
+$firstName = post_str('firstName');
+$lastName  = post_str('lastName');
+$email     = post_str('email');
+$concern   = post_str('concern');
+$message   = post_str('message');
+
+if (post_str('website') !== '') {
+    $_SESSION['flash_contact'] = [
+        'name'  => $firstName !== '' ? mb_substr($firstName, 0, MAX_NAME) : 'friend',
+        'email' => mb_substr($email, 0, MAX_EMAIL),
+    ];
+    header('Location: contact.php');
+    exit;
+}
 
 $allowedConcerns = ['Product Inquiry', 'Custom Order', 'Bulk Order', 'Complaint', 'Other'];
 $errors = [];
 
-if ($firstName === '')                              $errors[] = 'firstName';
-if ($lastName === '')                                $errors[] = 'lastName';
-if (!filter_var($email, FILTER_VALIDATE_EMAIL))      $errors[] = 'email';
-if (!in_array($concern, $allowedConcerns, true))     $errors[] = 'concern';
-if ($message === '')                                 $errors[] = 'message';
+if ($firstName === '')                           $errors[] = 'firstName';
+if ($lastName === '')                            $errors[] = 'lastName';
+if (!filter_var($email, FILTER_VALIDATE_EMAIL))  $errors[] = 'email';
+if (!in_array($concern, $allowedConcerns, true)) $errors[] = 'concern';
+if ($message === '')                             $errors[] = 'message';
 
 if (!empty($errors)) {
     header('Location: contact.php?error=invalid');
+    exit;
+}
+
+if (
+    mb_strlen($firstName) > MAX_NAME ||
+    mb_strlen($lastName) > MAX_NAME ||
+    mb_strlen($email) > MAX_EMAIL ||
+    mb_strlen($message) > MAX_MESSAGE
+) {
+    header('Location: contact.php?error=toolong');
     exit;
 }
 

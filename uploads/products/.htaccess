@@ -1,0 +1,10 @@
+# Uploaded files must never execute as code.
+Options -ExecCGI -Indexes
+<IfModule mod_php.c>
+  php_flag engine off
+</IfModule>
+<FilesMatch "\.(php|phtml|phar|php[0-9]|pl|py|cgi|sh)$">
+  Require all denied
+</FilesMatch>
+RemoveHandler .php .phtml .phar
+AddType text/plain .php .phtml .phar

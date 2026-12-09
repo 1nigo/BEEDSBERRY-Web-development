@@ -6,6 +6,8 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     exit;
 }
 
+require_csrf();
+
 $firstName = trim($_POST['firstName'] ?? '');
 $lastName  = trim($_POST['lastName'] ?? '');
 $email     = trim($_POST['email'] ?? '');
@@ -16,11 +18,15 @@ $errors = [];
 if ($firstName === '') $errors[] = 'firstName';
 if ($lastName === '')  $errors[] = 'lastName';
 if (!filter_var($email, FILTER_VALIDATE_EMAIL)) $errors[] = 'email';
-if (strlen($password) < 6) $errors[] = 'password';
 if ($password !== $confirm) $errors[] = 'confirmPassword';
 
 if (!empty($errors)) {
     header('Location: custsignup.php?error=invalid');
+    exit;
+}
+
+if (validate_password_strength($password) !== []) {
+    header('Location: custsignup.php?error=weak');
     exit;
 }
 
