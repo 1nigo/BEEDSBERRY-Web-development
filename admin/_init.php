@@ -66,14 +66,9 @@ function csrf_field(): string
 }
 }
 
-/** Call at the top of every POST handler. */
 function require_post_csrf(): void
 {
-    if ($_SERVER['REQUEST_METHOD'] !== 'POST'
-        || !hash_equals($_SESSION['csrf'] ?? '', (string)($_POST['csrf'] ?? ''))) {
-        http_response_code(400);
-        die('Invalid or expired request. Go back, refresh the page and try again.');
-    }
+    require_csrf();
 }
 
 /* ---------- Flash messages ---------- */
