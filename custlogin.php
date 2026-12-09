@@ -32,6 +32,8 @@ $flash   = auth_flash_pull();
                 <p class="notice">Account created! Log in below.</p>
             <?php elseif ($error === 'invalid'): ?>
                 <p class="error-note">Email or password doesn't match our records.</p>
+            <?php elseif ($error === 'inactive'): ?>
+                <p class="error-note">This account is currently deactivated. Please contact us if you think this is a mistake.</p>
             <?php elseif ($error === 'expired'): ?>
                 <p class="error-note">Your session expired after 30 minutes of inactivity. Please log in again.</p>
             <?php elseif ($error === 'locked'): ?>

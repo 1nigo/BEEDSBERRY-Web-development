@@ -30,7 +30,7 @@ if ($portal === 'customer' && empty($_SESSION['user_id'])) {
 auth_destroy_session();
 
 if ($portal === 'admin') {
-    header('Location: login.php');
+    header('Location: custlogin.php');
 } else {
     header('Location: beedsberryHome.php');
 }
