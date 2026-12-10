@@ -6,12 +6,12 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     exit;
 }
 
-// Length limits (match the messages table columns; the message cap keeps spam/abuse out).
+require_csrf();
+
 const MAX_NAME    = 100;
 const MAX_EMAIL   = 255;
 const MAX_MESSAGE = 2000;
 
-/** Read a POST field as a trimmed string; arrays/missing values become ''. */
 function post_str(string $key): string
 {
     $v = $_POST[$key] ?? '';
@@ -24,10 +24,11 @@ $email     = post_str('email');
 $concern   = post_str('concern');
 $message   = post_str('message');
 
-// Honeypot: real visitors never see or fill the "website" field; bots usually do.
-// Pretend it worked so the bot gets no signal, but store nothing.
 if (post_str('website') !== '') {
-    $_SESSION['flash_contact'] = ['name' => $firstName !== '' ? mb_substr($firstName, 0, MAX_NAME) : 'friend', 'email' => mb_substr($email, 0, MAX_EMAIL)];
+    $_SESSION['flash_contact'] = [
+        'name'  => $firstName !== '' ? mb_substr($firstName, 0, MAX_NAME) : 'friend',
+        'email' => mb_substr($email, 0, MAX_EMAIL),
+    ];
     header('Location: contact.php');
     exit;
 }
@@ -35,19 +36,23 @@ if (post_str('website') !== '') {
 $allowedConcerns = ['Product Inquiry', 'Custom Order', 'Bulk Order', 'Complaint', 'Other'];
 $errors = [];
 
-if ($firstName === '')                              $errors[] = 'firstName';
-if ($lastName === '')                               $errors[] = 'lastName';
-if (!filter_var($email, FILTER_VALIDATE_EMAIL))     $errors[] = 'email';
-if (!in_array($concern, $allowedConcerns, true))    $errors[] = 'concern';
-if ($message === '')                                $errors[] = 'message';
+if ($firstName === '')                           $errors[] = 'firstName';
+if ($lastName === '')                            $errors[] = 'lastName';
+if (!filter_var($email, FILTER_VALIDATE_EMAIL))  $errors[] = 'email';
+if (!in_array($concern, $allowedConcerns, true)) $errors[] = 'concern';
+if ($message === '')                             $errors[] = 'message';
 
 if (!empty($errors)) {
     header('Location: contact.php?error=invalid');
     exit;
 }
 
-if (mb_strlen($firstName) > MAX_NAME || mb_strlen($lastName) > MAX_NAME
-    || mb_strlen($email) > MAX_EMAIL || mb_strlen($message) > MAX_MESSAGE) {
+if (
+    mb_strlen($firstName) > MAX_NAME ||
+    mb_strlen($lastName) > MAX_NAME ||
+    mb_strlen($email) > MAX_EMAIL ||
+    mb_strlen($message) > MAX_MESSAGE
+) {
     header('Location: contact.php?error=toolong');
     exit;
 }

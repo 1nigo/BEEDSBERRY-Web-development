@@ -1,70 +1,108 @@
 <?php
 require __DIR__ . '/config.php';
-require_customer_login();
+require_customer();
+require __DIR__ . '/includes/pricing.php';
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    header('Location: order.php');
-    exit;
+    http_response_code(405);
+    exit('Method not allowed.');
 }
 
-$userId  = $_SESSION['user_id']; 
-$series  = $_POST['series'] ?? '';
-$layers  = (int)($_POST['layers'] ?? 0);
-$beads   = $_POST['beads'] ?? '';
-$theme   = trim($_POST['theme'] ?? '');
-$wantsLetters = ($_POST['letterChoice'] ?? 'no') === 'yes';
-$letters = $wantsLetters ? trim($_POST['letters'] ?? '') : '';
+require_csrf();
 
+$userId  = (int)$_SESSION['user_id'];
+$series  = trim((string)($_POST['series'] ?? ''));
+$layers  = filter_var($_POST['layers'] ?? '', FILTER_VALIDATE_INT);
+$beads   = trim((string)($_POST['beads'] ?? ''));
+$theme   = trim((string)($_POST['theme'] ?? ''));
+$letters = trim((string)($_POST['letters'] ?? ''));
+$contact = trim((string)($_POST['contact_number'] ?? ''));
+$address = trim((string)($_POST['delivery_address'] ?? ''));
+$payment = trim((string)($_POST['payment_method'] ?? ''));
 
-$allowedSeries = ['Pink', 'Purple', 'Blue', 'Custom'];
-$allowedBeads  = ['Glass', 'Metal', 'Acrylic', 'Gemstone'];
+$dbSeries = [];
+try {
+    $sRows = $pdo->query('SELECT DISTINCT series FROM products WHERE is_active = 1 AND series IS NOT NULL AND series <> ""')->fetchAll();
+    foreach ($sRows as $r) {
+        $dbSeries[] = (string)$r['series'];
+    }
+} catch (Throwable $e) {
+    $dbSeries = [];
+}
+$allowedSeries = !empty($dbSeries) ? $dbSeries : ['Pink', 'Purple', 'Blue', 'Custom'];
+
+$dbBeads = [];
+try {
+    $bRows = $pdo->query('SELECT name FROM bead_types WHERE is_active = 1')->fetchAll();
+    foreach ($bRows as $r) {
+        $dbBeads[] = (string)$r['name'];
+    }
+} catch (Throwable $e) {
+    $dbBeads = [];
+}
+$allowedBeads = !empty($dbBeads) ? $dbBeads : ['Glass', 'Metal', 'Acrylic', 'Gemstone'];
+
 $errors = [];
-
-if (!in_array($series, $allowedSeries, true)) $errors[] = 'series';
-if ($layers < 3 || $layers > 12)               $errors[] = 'layers';
-if (!in_array($beads, $allowedBeads, true))    $errors[] = 'beads';
-if ($theme === '')                             $errors[] = 'theme';
-if ($wantsLetters && $letters === '')          $errors[] = 'letters';
+if (!in_array($series, $allowedSeries, true)) {
+    $errors[] = 'Please select a valid series.';
+}
+if ($layers === false || $layers < 3 || $layers > 12) {
+    $errors[] = 'Number of layers must be between 3 and 12.';
+}
+if (!in_array($beads, $allowedBeads, true)) {
+    $errors[] = 'Please select a valid bead type.';
+}
+if ($series === 'Custom' && $theme === '') {
+    $errors[] = 'Custom theme / design notes are required for the Custom series.';
+}
+if (mb_strlen($theme) > 255) {
+    $errors[] = 'Custom theme / design notes must be 255 characters or fewer.';
+}
+if (preg_match_all('/./us', $letters) > 20) {
+    $errors[] = 'Letters can contain up to 20 characters.';
+}
+if (!preg_match('/^09\d{9}$/', preg_replace('/[\s-]/', '', $contact))) {
+    $errors[] = 'Please enter a valid 11-digit Philippine mobile number starting with 09.';
+}
+if (mb_strlen($address) < 8 || mb_strlen($address) > 1000) {
+    $errors[] = 'Delivery address must be between 8 and 1,000 characters.';
+}
+if (!in_array($payment, ['GCash', 'Cash on Delivery', 'Bank Transfer'], true)) {
+    $errors[] = 'Please select a valid payment method.';
+}
 
 if (!empty($errors)) {
-    header('Location: order.php?series=' . urlencode($series) . '&error=invalid');
+    $_SESSION['order_errors'] = $errors;
+    header('Location: order.php?series=' . urlencode($series !== '' ? $series : $allowedSeries[0]) . '&error=invalid');
     exit;
 }
 
-$basePrice = 150.00;
-$perLayer  = 25.00;
-$beadPricing = [
-    'Glass'    => 0,
-    'Metal'    => 20,
-    'Acrylic'  => 0,
-    'Gemstone' => 50,
-];
-$perLetter = 15.00;
-
-$total = $basePrice + ($layers * $perLayer) + $beadPricing[$beads];
-if ($wantsLetters) {
-    $total += strlen($letters) * $perLetter;
+$total = calculate_price($pdo, $series, (int)$layers, $beads, $letters);
+if ($total <= 0) {
+    header('Location: order.php?series=' . urlencode($series) . '&error=price');
+    exit;
 }
-
 
 try {
     $pdo->beginTransaction();
 
     $stmt = $pdo->prepare(
-        'INSERT INTO orders (user_id, total, status) VALUES (?, ?, ?)'
+        'INSERT INTO orders (user_id, total, status, contact_number, delivery_address, payment_method) VALUES (?, ?, ?, ?, ?, ?)'
     );
-    $stmt->execute([$userId, $total, 'pending']);
+    $stmt->execute([$userId, $total, 'pending', $contact, $address, $payment]);
     $orderId = $pdo->lastInsertId();
 
     $stmt = $pdo->prepare(
         'INSERT INTO order_items (order_id, series, layers, bead_type, theme_notes, letters_text, unit_price)
          VALUES (?, ?, ?, ?, ?, ?, ?)'
     );
-    $stmt->execute([$orderId, $series, $layers, $beads, $theme, $letters, $total]);
+    $stmt->execute([$orderId, $series, (int)$layers, $beads, $theme, $letters, $total]);
 
     $pdo->commit();
 } catch (Exception $e) {
-    $pdo->rollBack();
+    if ($pdo->inTransaction()) {
+        $pdo->rollBack();
+    }
     header('Location: order.php?series=' . urlencode($series) . '&error=server');
     exit;
 }

@@ -1,0 +1,29 @@
+BEEDSBERRY FRONT-END / ORDER FLOW FIXES
+
+Implemented:
+- order.js now reads the series value from the server-rendered hidden field without renaming it, displays the theme field only for Custom, calculates using the server-provided active product price, and validates the 3-12 layer range with an inline visible error.
+- order.php loads the active series price from the products table and shows a clear unavailable-price message instead of using a hardcoded fallback.
+- process_order.php independently validates layer count, allowed values, custom theme, and the 20-character letters limit; it uses the same active database price as the order page.
+- Removed the initial body opacity: 0 rule that caused blank pages before JavaScript. main.js no longer cancels ordinary anchor navigation, preserving Ctrl-click, middle-click, and browser Back/Forward behavior.
+- Rebuilt the shared customer navigation with guest Login/Sign Up links, customer My Orders/Profile/Log out links, and an accessible collapsible mobile menu.
+- Added responsive refinements for 1024px, 768px, 480px, and 360px layouts.
+- Added shared success/error/field-validation styling and moved remaining PHP inline style attributes into style.css.
+- Retained the shared admin layout template in includes/admin_head.php, includes/admin_sidebar.php, and includes/admin_foot.php for the admin developer.
+- Deleted the unused dashboard.js file (and verified no runtime references remain).
+- Unified customer and admin visual tokens, navigation states, buttons, cards, form controls, alerts, and responsive layouts in the shared style.css.
+- Removed the duplicate shortcut buttons from the customer profile overview; the labeled profile navigation is the single entry point for orders, personal information, and password changes.
+- Replaced the profile cover inline background style with a semantic cover image element styled in style.css.
+- Updated profile section navigation to support browser Back/Forward.
+- Added accessible mobile navigation close behavior (Escape, selecting a link, and desktop resize) without intercepting native anchor clicks.
+- Removed hardcoded sample prices from the public product listing and homepage fallback; product names/prices now come from active database records.
+- Changed the layer selector to a numeric 3–12 input so invalid values can trigger visible client-side feedback.
+- Aligned admin product client validation with server-side name length, series, price, image MIME type, and 5 MB upload rules.
+
+Database requirement:
+- The products table must exist and contain active rows for each orderable series. Import beedsberry_db.sql and run beedsberry_missing_pages_migration.sql if the products table has not yet been created/populated.
+- Update config.php with the correct database credentials for the local/hosted environment.
+
+Validation performed:
+- PHP syntax checks passed for all 40 PHP files.
+- JavaScript syntax checks passed for all 7 JavaScript files.
+- This environment does not have the project's MySQL database/browser session configured, so live order submission and visual browser testing at each viewport still need to be performed in the deployment environment.

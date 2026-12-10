@@ -1,65 +1,79 @@
+
 <?php
 require __DIR__ . '/config.php';
 
 if (!empty($_SESSION['user_id'])) {
-    header('Location: shop.php');
+    header('Location: products.php');
     exit;
 }
 
 $error   = $_GET['error'] ?? '';
 $signup  = $_GET['signup'] ?? '';
+$flash   = auth_flash_pull();
 ?>
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Beedsberry | Login</title>
-  <link rel="stylesheet" href="style.css">
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>BeedsBerry | Login</title>
+    <link rel="stylesheet" href="style.css?v=20261206-profile-admin-mobilefix">
 </head>
-
 <body>
-  <?php $activePage = ''; include __DIR__ . '/includes/header.php'; ?>
+    <?php $activePage = ''; include __DIR__ . '/includes/header.php'; ?>
 
-  <div class="contact-form-section">
-    <div class="contact-form-card">
-      <h2>Welcome Back.ᐟ</h2>
-      <p class="form-sub">Log in to shop once again :3 🍓</p>
+    <main class="auth-page">
+        <section class="auth-card">
+            <div class="auth-fruit">🍓</div>
+            <h1>Welcome Back! ♡</h1>
+            <p>Log in to your BeedsBerry account</p>
 
-      <?php if ($signup === 'success'): ?>
-        <p style="color:#a85a7b; text-align:center; font-weight:bold;">🍓 Account created! Log in below to start shopping.</p>
-      <?php elseif ($error === 'invalid'): ?>
-        <p style="color:#d1487a; text-align:center; font-weight:bold;">That email or password didn't match our records.</p>
-      <?php elseif ($error === 'inactive'): ?>
-        <p style="color:#d1487a; text-align:center; font-weight:bold;">This account is currently deactivated. Please contact us if you think this is a mistake.</p>
-      <?php endif; ?>
+            <?php if ($signup === 'success'): ?>
+                <p class="notice">Account created! Log in below.</p>
+            <?php elseif ($error === 'invalid'): ?>
+                <p class="error-note">Email or password doesn't match our records.</p>
+            <?php elseif ($error === 'inactive'): ?>
+                <p class="error-note">This account is currently deactivated. Please contact us if you think this is a mistake.</p>
+            <?php elseif ($error === 'expired'): ?>
+                <p class="error-note">Your session expired after 30 minutes of inactivity. Please log in again.</p>
+            <?php elseif ($error === 'locked'): ?>
+                <p class="error-note">
+                    <?= htmlspecialchars($flash ?? 'Too many failed login attempts. Please try again later.', ENT_QUOTES, 'UTF-8') ?>
+                </p>
+            <?php endif; ?>
 
-      <form id="loginForm" action="process_login.php" method="POST" novalidate>
-        <?php if (($_GET['redirect'] ?? '') === 'order'): ?>
-        <input type="hidden" name="redirect" value="order">
-        <?php endif; ?>
-        <div class="form-group" id="group-email">
-          <label for="email">Email Address</label>
-          <input type="email" id="email" name="email" placeholder="you@gmail.com" required>
-          <span class="form-error">Please enter a valid email address.</span>
-        </div>
+            <form id="loginForm" action="process_login.php" method="POST">
+                <?= csrf_field() ?>
 
-        <div class="form-group" id="group-password">
-          <label for="password">Password</label>
-          <input type="password" id="password" name="password" placeholder="••••••••" required>
-          <span class="form-error">Please enter your password.</span>
-        </div>
+                <?php if (($_GET['redirect'] ?? '') === 'order'): ?>
+                    <input type="hidden" name="redirect" value="order">
+                <?php endif; ?>
 
-        <button type="submit" class="form-submit">Log In ʚɞ</button>
-      </form>
+                <label>Email Address</label>
+                <input type="email" name="email" placeholder="✉  Email Address" required>
 
-    </div>
-     <p class="contact-other-ways">Don't have an account? <a href="custsignup.php">Sign up here</a>.ᐟ</p>
-  </div>
+                <label>Password</label>
+                <input type="password" name="password" placeholder="♙  Password" required>
 
-  <?php $footerLink = ['label' => 'Admin', 'href' => 'login.php']; include __DIR__ . '/includes/footer.php'; ?>
+                <div class="auth-options">
+                    <label class="remember">
+                        <input type="checkbox" name="remember"> Remember me
+                    </label>
+                    <a href="custlogin.php">Forgot password?</a>
+                </div>
 
-  <script src="main.js"></script>
-  <script src="login.js"></script>
+                <button class="pink-button full" type="submit">Login ♡</button>
+            </form>
+
+            <p class="auth-switch">or</p>
+            <a class="auth-secondary" href="custsignup.php">Create an Account</a>
+            <a class="back-home" href="beedsberryHome.php">← Back to Home</a>
+        </section>
+    </main>
+
+    <?php include __DIR__ . '/includes/footer.php'; ?>
+
+    <script src="main.js" defer></script>
+    <script src="login.js" defer></script>
 </body>
 </html>

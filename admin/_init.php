@@ -11,7 +11,7 @@ header('X-Content-Type-Options: nosniff');
 header('Cache-Control: no-store');
 
 if (empty($_SESSION['admin_id'])) {
-    header('Location: ../login.php');
+    header('Location: ../custlogin.php');
     exit;
 }
 
@@ -21,7 +21,7 @@ $chk->execute([(int)$_SESSION['admin_id']]);
 if (!$chk->fetch()) {
     $_SESSION = [];
     session_destroy();
-    header('Location: ../login.php');
+    header('Location: ../custlogin.php');
     exit;
 }
 
@@ -36,9 +36,11 @@ const ORDER_STATUSES = [
 
 const PER_PAGE = 10;
 
+if (!function_exists('h')) {
 function h($v): string
 {
     return htmlspecialchars((string)$v, ENT_QUOTES, 'UTF-8');
+}
 }
 
 function peso($n): string
@@ -47,6 +49,7 @@ function peso($n): string
 }
 
 /* ---------- CSRF ---------- */
+if (!function_exists('csrf_token')) {
 function csrf_token(): string
 {
     if (empty($_SESSION['csrf'])) {
@@ -54,20 +57,18 @@ function csrf_token(): string
     }
     return $_SESSION['csrf'];
 }
+}
 
+if (!function_exists('csrf_field')) {
 function csrf_field(): string
 {
     return '<input type="hidden" name="csrf" value="' . h(csrf_token()) . '">';
 }
+}
 
-/** Call at the top of every POST handler. */
 function require_post_csrf(): void
 {
-    if ($_SERVER['REQUEST_METHOD'] !== 'POST'
-        || !hash_equals($_SESSION['csrf'] ?? '', (string)($_POST['csrf'] ?? ''))) {
-        http_response_code(400);
-        die('Invalid or expired request. Go back, refresh the page and try again.');
-    }
+    require_csrf();
 }
 
 /* ---------- Flash messages ---------- */
@@ -228,7 +229,7 @@ function admin_header(string $title, string $active): void
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Beedsberry Admin | <?= h($title) ?></title>
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="admin.css">
+  <link rel="stylesheet" href="admin.css?v=2">
 </head>
 <body class="admin">
   <header class="admin-bar">
@@ -238,7 +239,7 @@ function admin_header(string $title, string $active): void
         <a href="<?= h($href) ?>" class="<?= $key === $active ? 'active' : '' ?>"><?= h($label) ?></a>
       <?php endforeach; ?>
     </nav>
-    <span class="who"><?= h($_SESSION['admin_username'] ?? 'admin') ?> · <a href="../logout.php">Log out</a></span>
+    <span class="who"><?= h($_SESSION['admin_username'] ?? 'admin') ?> · <form method="post" action="../logout.php" class="inline-logout"><?= csrf_field() ?><input type="hidden" name="portal" value="admin"><button type="submit" class="link-btn">Log out</button></form></span>
   </header>
   <main class="admin-wrap">
     <h1><?= h($title) ?></h1>

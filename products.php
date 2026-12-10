@@ -2,69 +2,43 @@
 require __DIR__ . '/config.php';
 $activePage = 'products';
 
+$seriesImages = [
+    'Pink'   => 'drive_photos/02_pink_holder.jpg',
+    'Purple' => 'drive_photos/20_Purple_holder.jpg',
+    'Blue'   => 'drive_photos/21_Blue_holder.jpg',
+    'Custom' => 'drive_photos/04_IMG_20261205_005117_216.jpg',
+];
 
-$shopNowHref = !empty($_SESSION['user_id']) ? 'shop.php' : 'custsignup.php';
+try {
+    $products = $pdo->query('SELECT * FROM products WHERE is_active = 1 ORDER BY id')->fetchAll();
+} catch (Throwable $e) {
+    $products = [];
+}
+
+$dbSeries = [];
+try {
+    $rows = $pdo->query('SELECT DISTINCT series FROM products WHERE is_active = 1 AND series IS NOT NULL AND series <> "" ORDER BY series')->fetchAll();
+    foreach ($rows as $r) {
+        $dbSeries[] = (string)$r['series'];
+    }
+} catch (Throwable $e) {
+    $dbSeries = [];
+}
+
+$filters = array_merge(['All'], !empty($dbSeries) ? $dbSeries : ['Pink', 'Purple', 'Blue', 'Custom']);
 ?>
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Beedsberry | Series</title>
-  <link rel="stylesheet" href="style.css">
-</head>
-
-<body>
-
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Our Little Shop | BeedsBerry</title><link rel="stylesheet" href="style.css?v=20261206-profile-admin-mobilefix"></head><body>
 <?php include __DIR__ . '/includes/header.php'; ?>
-
-  <div class="main">
-
-    <div class="series-row">
-      <div class="series-box">
-        <div class="series-title">۶ৎ Pink Series ۶ৎ</div>
-        <div class="series-gallery">
-          <img src="image/penk2.jpg" alt="Pink Keychain 1">
-          <img src="image/ribbon.jpg" alt="Pink Keychain 2">
-        </div>
-      </div>
-
-      <div class="series-box">
-        <div class="series-title">★ Purple Series ★</div>
-        <div class="series-gallery">
-          <img src="image/purple1.jpg" alt="Purple Keychain 1">
-          <img src="image/purple2.jpg" alt="Purple Keychain 2">
-        </div>
-      </div>
-    </div>
-
-  
-    <div class="series-row">
-      <div class="series-box">
-        <div class="series-title">౿ Blue Series ౿</div>
-        <div class="series-gallery">
-          <img src="image/blue1.jpg" alt="Blue Keychain 1">
-          <img src="image/blue2.jpg" alt="Blue Keychain 2">
-        </div>
-      </div>
-
-      <div class="series-box">
-        <div class="series-title">.ᐟ ꒰ Custom ꒱ .ᐟ</div>
-        <div class="series-gallery">
-          <img src="image/custom1.jpg" alt="Custom Keychain 1">
-          <img src="image/custom2.jpg" alt="Custom Keychain 2">
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <div class="shop-now-container">
-    <a href="<?= htmlspecialchars($shopNowHref) ?>" class="btn btn-pink">Shop Now .ᐟ</a>
-  </div>
-
-
-<?php $footerLink = ['label' => 'Admin', 'href' => 'login.php']; include __DIR__ . '/includes/footer.php'; ?>
-
-  <script src="main.js"></script>
-</body>
-</html>
+<main class="catalog-page"><header class="page-heading"><h1>♡ &nbsp; Our Little Shop &nbsp; ♡</h1><p>Find your favorite handmade accessories.</p></header>
+<div class="catalog-tools"><input id="productSearch" type="search" placeholder="⌕  Search products..."><button type="button" class="filter-button" id="filterButton">Filter&nbsp; ♧</button></div>
+<div class="series-filter"><b>Browse by Series:</b><?php foreach ($filters as $f): ?><button type="button" class="series-chip <?= $f === 'All' ? 'selected' : '' ?>" data-series="<?= htmlspecialchars($f, ENT_QUOTES, 'UTF-8') ?>"><?= htmlspecialchars($f, ENT_QUOTES, 'UTF-8') ?></button><?php endforeach; ?></div>
+<div class="catalog-grid" id="catalogGrid">
+<?php foreach ($products as $p): $series = $p['series'] ?? 'Pink'; $candidate = !empty($p['image']) ? basename($p['image']) : ''; $img = ($candidate && is_file(__DIR__ . '/image/' . $candidate)) ? $candidate : ($seriesImages[$series] ?? $seriesImages['Pink']); ?>
+<article class="catalog-card" data-series="<?= htmlspecialchars($series, ENT_QUOTES, 'UTF-8') ?>" data-name="<?= htmlspecialchars(strtolower($p['name']), ENT_QUOTES, 'UTF-8') ?>"><img src="<?= str_starts_with((string)($p['image'] ?? ''), 'uploads/') ? htmlspecialchars($p['image'], ENT_QUOTES, 'UTF-8') : 'image/' . htmlspecialchars($img, ENT_QUOTES, 'UTF-8') ?>" alt="<?= htmlspecialchars($p['name'], ENT_QUOTES, 'UTF-8') ?>"><h3><?= htmlspecialchars($p['name'], ENT_QUOTES, 'UTF-8') ?></h3><strong>₱<?= number_format((float)$p['price'], 2) ?></strong><a class="small-pink-button" href="<?= !empty($_SESSION['user_id']) ? 'order.php?series=' . urlencode($series) : 'custsignup.php' ?>">View Series</a></article>
+<?php endforeach; ?>
+<?php if (!$products): ?><div class="empty-state catalog-empty"><h2>Our collection is being prepared ♡</h2><p>New handmade pieces will appear here soon.</p></div><?php endif; ?></div>
+</main>
+<?php include __DIR__ . '/includes/footer.php'; ?>
+<script>
+(()=>{const cards=[...document.querySelectorAll('.catalog-card')],chips=[...document.querySelectorAll('.series-chip')],search=document.getElementById('productSearch');let active='All';function apply(){const q=search.value.toLowerCase();cards.forEach(c=>c.hidden=!((active==='All'||c.dataset.series===active)&&c.dataset.name.includes(q)));}chips.forEach(b=>b.addEventListener('click',()=>{active=b.dataset.series;chips.forEach(x=>x.classList.toggle('selected',x===b));apply()}));search.addEventListener('input',apply);document.getElementById('filterButton').addEventListener('click',()=>document.querySelector('.series-filter').classList.toggle('filter-open'));})();
+</script><script src="main.js" defer></script></body></html>

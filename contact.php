@@ -15,7 +15,7 @@ if (!empty($_SESSION['flash_contact'])) {
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Beedsberry | Contact</title>
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=20261206-admin-shell">
 </head>
 
 <body>
@@ -29,12 +29,13 @@ if (!empty($_SESSION['flash_contact'])) {
 
       <?php if (!$success): ?>
       <?php if (($_GET['error'] ?? '') === 'invalid'): ?>
-        <p style="color:#d1487a; text-align:center; font-weight:bold;">Please fill in every field with a valid value and try again.</p>
+        <p class="form-error-message" role="alert">Please fill in every field with a valid value and try again.</p>
       <?php endif; ?>
       <?php if (($_GET['error'] ?? '') === 'toolong'): ?>
-        <p style="color:#d1487a; text-align:center; font-weight:bold;">One of your entries is too long. Names up to 100 characters, email up to 255, message up to 2000.</p>
+        <p class="form-error-message" role="alert">One of your entries is too long. Names up to 100 characters, email up to 255, message up to 2000.</p>
       <?php endif; ?>
       <form id="contactForm" action="process_contact.php" method="POST" novalidate>
+        <?= csrf_field() ?>
         <div class="form-row">
           <div class="form-group" id="group-firstName">
             <label for="firstName">First Name</label>
@@ -74,6 +75,7 @@ if (!empty($_SESSION['flash_contact'])) {
           <span class="form-error">Please write a short message.</span>
         </div>
 
+        
         <!-- Honeypot: hidden from people, tempting for bots. Leave empty. -->
         <div style="position:absolute;left:-10000px;top:auto;width:1px;height:1px;overflow:hidden;" aria-hidden="true">
           <label for="website">Leave this field empty</label>
@@ -110,7 +112,7 @@ if (!empty($_SESSION['flash_contact'])) {
     </div>
   </div>
 
-<?php $footerLink = ['label' => 'Admin', 'href' => 'login.php']; include __DIR__ . '/includes/footer.php'; ?>
+<?php include __DIR__ . '/includes/footer.php'; ?>
 
   <script src="main.js"></script>
   <?php if (!$success): ?><script src="contact.js"></script><?php endif; ?>
