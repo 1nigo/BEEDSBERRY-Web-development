@@ -138,6 +138,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 $previewTotal = calculate_price($pdo, (string)$order['series'], max(3, min(12, (int)$layers)), $beads, $letters);
+$basePrice    = calculate_price($pdo, (string)$order['series'], 3, '', ''); // series price only, for the live total
 ?>
 <!doctype html>
 <html lang="en">
@@ -164,7 +165,7 @@ $previewTotal = calculate_price($pdo, (string)$order['series'], max(3, min(12, (
       </div>
     <?php endif; ?>
 
-    <form method="post" action="edit_order.php?id=<?= (int)$orderId ?>" class="order-form-panel" id="editOrderForm">
+    <form method="post" action="edit_order.php?id=<?= (int)$orderId ?>" class="order-form-panel" id="editOrderForm" data-base-price="<?= htmlspecialchars((string)$basePrice, ENT_QUOTES, 'UTF-8') ?>">
       <?= csrf_field() ?>
       <input type="hidden" name="order_id" value="<?= (int)$orderId ?>">
 
@@ -231,5 +232,28 @@ $previewTotal = calculate_price($pdo, (string)$order['series'], max(3, min(12, (
 
   <?php include __DIR__ . '/includes/footer.php'; ?>
   <script src="main.js" defer></script>
+  <script>
+  (() => {
+    const form = document.getElementById('editOrderForm');
+    if (!form) return;
+    const base = Number(form.dataset.basePrice || 0);
+    const layers = document.getElementById('layers');
+    const beads = document.getElementById('beads');
+    const letters = document.getElementById('letters');
+    const out = document.getElementById('editPriceTotal');
+    function update() {
+      const n = parseInt(layers.value, 10);
+      const layerCount = n >= 3 && n <= 12 ? n : 3;
+      const opt = beads.selectedOptions[0];
+      const extra = opt ? Number(opt.dataset.extraPrice || 0) : 0;
+      const letterCount = Array.from(letters.value.trim()).length;
+      const total = base + (layerCount - 3) * 10 + letterCount * 0.25 + extra;
+      out.textContent = '₱' + total.toFixed(2);
+    }
+    layers.addEventListener('input', update);
+    beads.addEventListener('change', update);
+    letters.addEventListener('input', update);
+  })();
+  </script>
 </body>
 </html>

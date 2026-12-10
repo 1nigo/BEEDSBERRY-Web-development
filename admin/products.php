@@ -61,7 +61,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $active    = isset($_POST['is_active']) ? 1 : 0;
         $price     = str_in($_POST, 'extra_price', 20);
         $prodPrice = str_in($_POST, 'price', 20);
-        $seriesId  = (int)($_POST['series_id'] ?? 0);
+        $seriesName = str_in($_POST, 'series', 50);
         $errors    = [];
 
         if ($name === '' || mb_strlen($name) > 50) {
@@ -77,7 +77,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
         }
         if ($kind === 'product') {
-            if ($seriesId <= 0 || !db_query('SELECT id FROM series WHERE id = ?', [$seriesId])->fetchColumn()) {
+            if ($seriesName === '' || !db_query('SELECT id FROM series WHERE name = ?', [$seriesName])->fetchColumn()) {
                 $errors[] = 'Please select a valid series.';
             }
             if ($prodPrice === '' || !is_numeric($prodPrice) || (float)$prodPrice < 0 || (float)$prodPrice > 99999) {
@@ -132,8 +132,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     );
                 } else {
                     db_query(
-                        'UPDATE products SET name = ?, series_id = ?, price = ?, description = ?, image = ?, is_active = ? WHERE id = ?',
-                        [$name, $seriesId, number_format((float)$prodPrice, 2, '.', ''), $desc, $image, $active, $id]
+                        'UPDATE products SET name = ?, series = ?, price = ?, description = ?, image = ?, is_active = ? WHERE id = ?',
+                        [$name, $seriesName, number_format((float)$prodPrice, 2, '.', ''), $desc, $image, $active, $id]
                     );
                 }
                 if (($newImage !== null || $remove) && $existing['image']) {
@@ -153,8 +153,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     );
                 } else {
                     db_query(
-                        'INSERT INTO products (name, series_id, price, description, image, is_active) VALUES (?, ?, ?, ?, ?, ?)',
-                        [$name, $seriesId, number_format((float)$prodPrice, 2, '.', ''), $desc, $newImage, $active]
+                        'INSERT INTO products (name, series, price, description, image, is_active) VALUES (?, ?, ?, ?, ?, ?)',
+                        [$name, $seriesName, number_format((float)$prodPrice, 2, '.', ''), $desc, $newImage, $active]
                     );
                 }
                 flash("$ucNoun added.");
@@ -174,12 +174,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 /* ---------- GET ---------- */
 $seriesRows  = db_query('SELECT * FROM series ORDER BY name')->fetchAll();
 $beadRows    = db_query('SELECT * FROM bead_types ORDER BY name')->fetchAll();
-$productRows = db_query(
-    'SELECT p.*, s.name AS series_name
-     FROM products p
-     LEFT JOIN series s ON p.series_id = s.id
-     ORDER BY p.id DESC'
-)->fetchAll();
+$productRows = db_query('SELECT * FROM products ORDER BY id DESC')->fetchAll();
 
 $editSeries  = isset($_GET['edit_series'])  ? db_query('SELECT * FROM series WHERE id = ?', [(int)$_GET['edit_series']])->fetch() : false;
 $editBead    = isset($_GET['edit_bead'])    ? db_query('SELECT * FROM bead_types WHERE id = ?', [(int)$_GET['edit_bead']])->fetch() : false;
@@ -192,7 +187,7 @@ function product_form(string $kind, $row, array $seriesRows = []): void
     $isBead    = $kind === 'bead';
     $isProduct = $kind === 'product';
     $label     = KINDS[$kind]['label'];
-    $selectedSeriesId = (int)($row['series_id'] ?? 0);
+    $selectedSeries = (string)($row['series'] ?? '');
     ?>
   <form method="post" enctype="multipart/form-data" class="panel">
     <h2 style="margin-top:0"><?= $row ? 'Edit ' . h($label) : 'Add ' . h(strtolower($label)) ?></h2>
@@ -206,10 +201,10 @@ function product_form(string $kind, $row, array $seriesRows = []): void
         <input type="text" name="name" maxlength="50" required value="<?= h($row['name'] ?? '') ?>"></div>
       <?php if ($isProduct): ?>
       <div class="field"><label>Series</label>
-        <select name="series_id" required>
+        <select name="series" required>
           <option value="">-- Select series --</option>
           <?php foreach ($seriesRows as $s): ?>
-            <option value="<?= (int)$s['id'] ?>" <?= $selectedSeriesId === (int)$s['id'] ? 'selected' : '' ?>>
+            <option value="<?= h($s['name']) ?>" <?= $selectedSeries === $s['name'] ? 'selected' : '' ?>>
               <?= h($s['name']) ?>
             </option>
           <?php endforeach; ?>
@@ -250,7 +245,7 @@ function toggle_form(string $kind, int $id, int $isActive): string
 
 function delete_form(string $kind, int $id): string
 {
-    return '<form method="post" style="display:inline" onsubmit="return confirm('Delete this item? Past orders keep their details.');">'
+    return '<form method="post" style="display:inline" onsubmit="return confirm(\'Delete this item? Past orders keep their details.\');">'
          . csrf_field()
          . '<input type="hidden" name="kind" value="' . h($kind) . '">'
          . '<input type="hidden" name="action" value="delete">'
@@ -270,7 +265,7 @@ admin_header('Products', 'products');
       <tr>
         <td><?= product_img($r['image']) ?></td>
         <td><?= h($r['name']) ?></td>
-        <td><?= h($r['series_name'] ?? '') ?></td>
+        <td><?= h($r['series'] ?? '') ?></td>
         <td><?= h(peso($r['price'])) ?></td>
         <td><?= h($r['description'] ?? '') ?></td>
         <td><span class="badge <?= $r['is_active'] ? 'on' : 'off' ?>"><?= $r['is_active'] ? 'Available' : 'Hidden' ?></span></td>

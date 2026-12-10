@@ -11,6 +11,7 @@
   const series = seriesInput ? seriesInput.value : form.dataset.series;
   const layers = document.getElementById('layers');
   const letters = document.getElementById('letters');
+  const beads = document.getElementById('beads');
   const themeField = document.getElementById('theme-field');
   const theme = document.getElementById('theme');
   const money = value => `₱${value.toFixed(2)}`;
@@ -32,10 +33,14 @@
     const count = Number.parseInt(layers.value, 10);
     const layerCount = Number.isInteger(count) && count >= 3 && count <= 12 ? count : 3;
     const letterCount = Array.from(letters.value.trim()).length;
-    const customization = Math.max(0, layerCount - 3) * layerFee + letterCount * letterFee;
+    const beadOption = beads && beads.selectedOptions[0];
+    const beadExtra = beadOption ? Number(beadOption.dataset.extraPrice || 0) : 0;
+    const customization = Math.max(0, layerCount - 3) * layerFee + letterCount * letterFee + beadExtra;
     document.getElementById('customPrice').textContent = money(customization);
     document.getElementById('priceTotal').textContent = money(basePrice + customization);
   }
+
+  if (beads) beads.addEventListener('change', updatePrice);
 
   layers.addEventListener('input', () => {
     const count = Number(layers.value);
