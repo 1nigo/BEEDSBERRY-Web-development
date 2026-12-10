@@ -16,15 +16,23 @@ $allowedSeries = !empty($dbSeries) ? $dbSeries : ['Pink', 'Purple', 'Blue', 'Cus
 
 $beadOptions = [];
 try {
-    $bRows = $pdo->query('SELECT name FROM bead_types WHERE is_active = 1 ORDER BY sort_order ASC, id ASC')->fetchAll();
+    $bRows = $pdo->query('SELECT name, extra_price FROM bead_types WHERE is_active = 1 ORDER BY id')->fetchAll();
     foreach ($bRows as $r) {
-        $beadOptions[] = (string)$r['name'];
+        $beadOptions[] = [
+            'name'        => (string)$r['name'],
+            'extra_price' => (float)($r['extra_price'] ?? 0),
+        ];
     }
 } catch (Throwable $e) {
     $beadOptions = [];
 }
 if (empty($beadOptions)) {
-    $beadOptions = ['Glass', 'Metal', 'Acrylic', 'Gemstone'];
+    $beadOptions = [
+        ['name' => 'Glass', 'extra_price' => 0.0],
+        ['name' => 'Metal', 'extra_price' => 0.0],
+        ['name' => 'Acrylic', 'extra_price' => 0.0],
+        ['name' => 'Gemstone', 'extra_price' => 0.0],
+    ];
 }
 
 $series = isset($_GET['series']) ? trim((string)$_GET['series']) : $allowedSeries[0];
@@ -150,7 +158,13 @@ unset($_SESSION['order_errors']);
                         <select id="beads" name="beads" required>
                             <option value="" selected disabled>Select bead type...</option>
                             <?php foreach ($beadOptions as $b): ?>
-                                <option value="<?= htmlspecialchars($b, ENT_QUOTES, 'UTF-8') ?>"><?= htmlspecialchars($b, ENT_QUOTES, 'UTF-8') ?></option>
+                                <option
+                                    value="<?= htmlspecialchars($b['name'], ENT_QUOTES, 'UTF-8') ?>"
+                                    data-extra-price="<?= htmlspecialchars((string)$b['extra_price'], ENT_QUOTES, 'UTF-8') ?>"
+                                >
+                                    <?= htmlspecialchars($b['name'], ENT_QUOTES, 'UTF-8') ?>
+                                    <?= $b['extra_price'] > 0 ? ' (+₱' . number_format($b['extra_price'], 0) . ')' : '' ?>
+                                </option>
                             <?php endforeach; ?>
                         </select>
                         <small class="field-error">Please choose a bead type.</small>
