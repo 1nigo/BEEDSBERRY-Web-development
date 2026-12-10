@@ -18,5 +18,16 @@ function calculate_price(PDO $pdo, string $series, int $layers, string $beads = 
 
     $customization = max(0, $clampedLayers - 3) * $layerFee + (max(0, $letterCount) * $letterFee);
 
-    return round((float)$basePrice + $customization, 2);
+    $extraPrice = 0.0;
+    $beadName   = trim($beads);
+    if ($beadName !== '') {
+        $bStmt = $pdo->prepare('SELECT extra_price FROM bead_types WHERE name = ? AND is_active = 1 LIMIT 1');
+        $bStmt->execute([$beadName]);
+        $extraRow = $bStmt->fetchColumn();
+        if ($extraRow !== false && $extraRow !== null) {
+            $extraPrice = (float)$extraRow;
+        }
+    }
+
+    return round((float)$basePrice + $customization + $extraPrice, 2);
 }

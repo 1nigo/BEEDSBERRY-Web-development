@@ -33,16 +33,27 @@ if (strtolower((string)$order['status']) !== 'pending') {
     exit;
 }
 
-$dbBeads = [];
+$beadOptions = [];
 try {
-    $bRows = $pdo->query('SELECT name FROM bead_types WHERE is_active = 1 ORDER BY sort_order ASC, id ASC')->fetchAll();
+    $bRows = $pdo->query('SELECT name, extra_price FROM bead_types WHERE is_active = 1 ORDER BY id')->fetchAll();
     foreach ($bRows as $r) {
-        $dbBeads[] = (string)$r['name'];
+        $beadOptions[] = [
+            'name'        => (string)$r['name'],
+            'extra_price' => (float)($r['extra_price'] ?? 0),
+        ];
     }
 } catch (Throwable $e) {
-    $dbBeads = [];
+    $beadOptions = [];
 }
-$beadOptions = !empty($dbBeads) ? $dbBeads : ['Glass', 'Metal', 'Acrylic', 'Gemstone'];
+if (empty($beadOptions)) {
+    $beadOptions = [
+        ['name' => 'Glass', 'extra_price' => 0.0],
+        ['name' => 'Metal', 'extra_price' => 0.0],
+        ['name' => 'Acrylic', 'extra_price' => 0.0],
+        ['name' => 'Gemstone', 'extra_price' => 0.0],
+    ];
+}
+$beadNames = array_column($beadOptions, 'name');
 
 $errors          = [];
 $layers          = (int)$order['layers'];
@@ -68,7 +79,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if ($layers === false || $layers < 3 || $layers > 12) {
         $errors[] = 'Number of layers must be between 3 and 12.';
     }
-    if (!in_array($beads, $beadOptions, true)) {
+    if (!in_array($beads, $beadNames, true)) {
         $errors[] = 'Please select a valid bead type.';
     }
     if ($isCustom && $theme === '') {
@@ -125,6 +136,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     }
 }
+
+$previewTotal = calculate_price($pdo, (string)$order['series'], max(3, min(12, (int)$layers)), $beads, $letters);
+$basePrice    = calculate_price($pdo, (string)$order['series'], 3, '', ''); // series price only, for the live total
 ?>
 <!doctype html>
 <html lang="en">
@@ -151,7 +165,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
       </div>
     <?php endif; ?>
 
-    <form method="post" action="edit_order.php?id=<?= (int)$orderId ?>" class="order-form-panel">
+    <form method="post" action="edit_order.php?id=<?= (int)$orderId ?>" class="order-form-panel" id="editOrderForm" data-base-price="<?= htmlspecialchars((string)$basePrice, ENT_QUOTES, 'UTF-8') ?>">
       <?= csrf_field() ?>
       <input type="hidden" name="order_id" value="<?= (int)$orderId ?>">
 
@@ -164,7 +178,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         <label for="beads">Bead Type</label>
         <select id="beads" name="beads" required>
           <?php foreach ($beadOptions as $b): ?>
-            <option value="<?= htmlspecialchars($b, ENT_QUOTES, 'UTF-8') ?>" <?= $beads === $b ? 'selected' : '' ?>><?= htmlspecialchars($b, ENT_QUOTES, 'UTF-8') ?></option>
+            <option
+              value="<?= htmlspecialchars($b['name'], ENT_QUOTES, 'UTF-8') ?>"
+              data-extra-price="<?= htmlspecialchars((string)$b['extra_price'], ENT_QUOTES, 'UTF-8') ?>"
+              <?= $beads === $b['name'] ? 'selected' : '' ?>
+            >
+              <?= htmlspecialchars($b['name'], ENT_QUOTES, 'UTF-8') ?>
+              <?= $b['extra_price'] > 0 ? ' (+₱' . number_format($b['extra_price'], 0) . ')' : '' ?>
+            </option>
           <?php endforeach; ?>
         </select>
       </div>
@@ -200,6 +221,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         </select>
       </div>
 
+      <p class="summary-total" style="margin:14px 0;">
+        Estimated Total: <strong id="editPriceTotal">₱<?= number_format($previewTotal, 2) ?></strong>
+      </p>
+
       <button type="submit" class="pink-button">Save Changes</button>
       <p style="margin-top:14px;"><a href="order-details.php?id=<?= (int)$orderId ?>">← Back to Order Details</a></p>
     </form>
@@ -207,5 +232,28 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
   <?php include __DIR__ . '/includes/footer.php'; ?>
   <script src="main.js" defer></script>
+  <script>
+  (() => {
+    const form = document.getElementById('editOrderForm');
+    if (!form) return;
+    const base = Number(form.dataset.basePrice || 0);
+    const layers = document.getElementById('layers');
+    const beads = document.getElementById('beads');
+    const letters = document.getElementById('letters');
+    const out = document.getElementById('editPriceTotal');
+    function update() {
+      const n = parseInt(layers.value, 10);
+      const layerCount = n >= 3 && n <= 12 ? n : 3;
+      const opt = beads.selectedOptions[0];
+      const extra = opt ? Number(opt.dataset.extraPrice || 0) : 0;
+      const letterCount = Array.from(letters.value.trim()).length;
+      const total = base + (layerCount - 3) * 10 + letterCount * 0.25 + extra;
+      out.textContent = '₱' + total.toFixed(2);
+    }
+    layers.addEventListener('input', update);
+    beads.addEventListener('change', update);
+    letters.addEventListener('input', update);
+  })();
+  </script>
 </body>
 </html>

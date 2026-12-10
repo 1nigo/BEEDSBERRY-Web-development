@@ -13,8 +13,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if ($id < 1 || !isset(ORDER_STATUSES[$status])) {
             flash('Invalid order or status.', 'err');
         } else {
-            $st = db_query('UPDATE orders SET status = ? WHERE id = ?', [$status, $id]);
-            flash("Order #$id set to " . ORDER_STATUSES[$status] . '.');
+            try {
+                db_query('UPDATE orders SET status = ? WHERE id = ?', [$status, $id]);
+                flash("Order #$id set to " . ORDER_STATUSES[$status] . '.');
+            } catch (PDOException $e) {
+                flash("Completed or cancelled orders can't change status.", 'err');
+            }
         }
     } elseif ($action === 'delete') {
         // Atomic: only a CANCELLED order is ever removed (items first, because of the foreign key).
@@ -97,23 +101,28 @@ admin_header('Orders', 'orders');
       <tr><td colspan="6" class="empty">No orders match.</td></tr>
     <?php endif; ?>
     <?php foreach ($rows as $o): ?>
+      <?php $isLocked = in_array(strtolower((string)$o['status']), ['completed', 'cancelled'], true); ?>
       <tr>
         <td>#<?= (int)$o['id'] ?></td>
         <td><?= h($o['first_name'] . ' ' . $o['last_name']) ?><br><span class="muted"><?= h($o['email']) ?></span></td>
         <td><?= h(peso($o['total'])) ?></td>
         <td>
-          <form method="post" class="inline">
-            <?= csrf_field() ?>
-            <input type="hidden" name="action" value="status">
-            <input type="hidden" name="id" value="<?= (int)$o['id'] ?>">
-            <input type="hidden" name="back" value="<?= h($back) ?>">
-            <select name="status" onchange="this.form.submit()" aria-label="Status for order <?= (int)$o['id'] ?>">
-              <?php foreach (ORDER_STATUSES as $k => $label): ?>
-                <option value="<?= h($k) ?>" <?= $k === $o['status'] ? 'selected' : '' ?>><?= h($label) ?></option>
-              <?php endforeach; ?>
-            </select>
-            <noscript><button class="btn sm" type="submit">Save</button></noscript>
-          </form>
+          <?php if ($isLocked): ?>
+            <span class="badge <?= h($o['status']) ?>"><?= h(ORDER_STATUSES[$o['status']] ?? $o['status']) ?></span>
+          <?php else: ?>
+            <form method="post" class="inline">
+              <?= csrf_field() ?>
+              <input type="hidden" name="action" value="status">
+              <input type="hidden" name="id" value="<?= (int)$o['id'] ?>">
+              <input type="hidden" name="back" value="<?= h($back) ?>">
+              <select name="status" onchange="this.form.submit()" aria-label="Status for order <?= (int)$o['id'] ?>">
+                <?php foreach (ORDER_STATUSES as $k => $label): ?>
+                  <option value="<?= h($k) ?>" <?= $k === $o['status'] ? 'selected' : '' ?>><?= h($label) ?></option>
+                <?php endforeach; ?>
+              </select>
+              <noscript><button class="btn sm" type="submit">Save</button></noscript>
+            </form>
+          <?php endif; ?>
         </td>
         <td><?= h(date('M j, Y g:ia', strtotime($o['created_at']))) ?></td>
         <td class="actions">
