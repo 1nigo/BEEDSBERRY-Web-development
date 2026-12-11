@@ -61,6 +61,9 @@ if (mb_strlen($theme) > 255) {
 if (preg_match_all('/./us', $letters) > 20) {
     $errors[] = 'Letters can contain up to 20 characters.';
 }
+if (!preg_match('/^[A-Za-z ]*$/', $letters)) {
+    $errors[] = 'Letters can only contain A–Z and spaces.';
+}
 if (!preg_match('/^09\d{9}$/', preg_replace('/[\s-]/', '', $contact))) {
     $errors[] = 'Please enter a valid 11-digit Philippine mobile number starting with 09.';
 }

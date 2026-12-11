@@ -17,14 +17,14 @@ try {
     <div class="section-title"><span></span><h2>Our Collections</h2><span></span></div>
     <div class="collection-feature-grid">
       <a class="collection-feature" href="products.php"><img src="image/drive_photos/02_pink_holder.jpg" alt="Pastel bead series"><span>Bead Series&nbsp; →</span></a>
-      <a class="collection-feature" href="products.php"><img src="image/drive_photos/04_IMG_20261205_005117_216.jpg" alt="Custom letter bead series"><span>Custom Series&nbsp; →</span></a>
+      <a class="collection-feature" href="products.php?series=Custom"><img src="image/drive_photos/04_IMG_20261205_005117_216.jpg" alt="Custom letter bead series"><span>Custom Series&nbsp; →</span></a>
     </div>
   </section>
   <section class="home-section featured-section">
     <div class="section-title"><span></span><h2>Featured Products</h2><span></span></div>
     <div class="featured-grid">
       <?php foreach ($featured as $i=>$p): $fallbackImages = ['drive_photos/14_IMG_20250721_224651_558.jpg','drive_photos/10_IMG_20250725_155439_487.jpg']; $candidate = !empty($p['image']) ? basename($p['image']) : ''; $img = ($candidate && is_file(__DIR__.'/image/'.$candidate)) ? $candidate : $fallbackImages[$i % count($fallbackImages)]; ?>
-      <article class="featured-card"><img src="image/<?=htmlspecialchars($img)?>" alt="<?=htmlspecialchars($p['name'])?>"><h3><?=htmlspecialchars($p['name'])?></h3><strong>₱<?=number_format((float)$p['price'],0)?></strong><a href="products.php" class="small-pink-button">View Details&nbsp; →</a></article>
+      <article class="featured-card"><img src="image/<?=htmlspecialchars($img)?>" alt="<?=htmlspecialchars($p['name'])?>"><h3><?=htmlspecialchars($p['name'])?></h3><strong>₱<?=number_format((float)$p['price'],0)?></strong><a href="<?= !empty($_SESSION['user_id']) ? 'order.php?series=' . urlencode((string)$p['series']) : 'products.php?series=' . urlencode((string)$p['series']) ?>" class="small-pink-button">View Details&nbsp; →</a></article>
       <?php endforeach; ?>
       <?php if (!$featured): ?><p class="empty-state featured-empty">New handmade products will be featured here soon. ♡</p><?php endif; ?>
     </div>

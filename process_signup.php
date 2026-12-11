@@ -15,8 +15,9 @@ $password  = $_POST['password'] ?? '';
 $confirm   = $_POST['confirmPassword'] ?? '';
 
 $errors = [];
-if ($firstName === '') $errors[] = 'firstName';
-if ($lastName === '')  $errors[] = 'lastName';
+$namePattern = "/^\\p{L}[\\p{L} .'\\-]*$/u"; // letters, spaces, hyphen, apostrophe, period
+if ($firstName === '' || mb_strlen($firstName) > 100 || !preg_match($namePattern, $firstName)) $errors[] = 'firstName';
+if ($lastName === ''  || mb_strlen($lastName) > 100  || !preg_match($namePattern, $lastName))  $errors[] = 'lastName';
 if (!filter_var($email, FILTER_VALIDATE_EMAIL)) $errors[] = 'email';
 if ($password !== $confirm) $errors[] = 'confirmPassword';
 
@@ -30,8 +31,9 @@ if (validate_password_strength($password) !== []) {
     exit;
 }
 
-$stmt = $pdo->prepare('SELECT id FROM users WHERE email = ?');
-$stmt->execute([$email]);
+// An email already used by an admin cannot be registered as a customer.
+$stmt = $pdo->prepare('SELECT id FROM users WHERE email = ? UNION SELECT id FROM admins WHERE email = ?');
+$stmt->execute([$email, $email]);
 if ($stmt->fetch()) {
     header('Location: custsignup.php?error=exists');
     exit;

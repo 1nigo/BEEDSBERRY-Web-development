@@ -91,6 +91,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (preg_match_all('/./us', $letters) > 20) {
         $errors[] = 'Letters can contain up to 20 characters.';
     }
+    if (!preg_match('/^[A-Za-z ]*$/', $letters)) {
+        $errors[] = 'Letters can only contain A–Z and spaces.';
+    }
     if (!preg_match('/^09\d{9}$/', preg_replace('/[\s-]/', '', $contactNumber))) {
         $errors[] = 'Please enter a valid 11-digit Philippine mobile number starting with 09.';
     }
@@ -199,7 +202,7 @@ $basePrice    = calculate_price($pdo, (string)$order['series'], 3, '', ''); // s
 
       <div class="order-field">
         <label for="letters">Letters (up to 20)</label>
-        <input id="letters" name="letters" type="text" maxlength="20" value="<?= htmlspecialchars($letters, ENT_QUOTES, 'UTF-8') ?>">
+        <input id="letters" name="letters" type="text" maxlength="20" pattern="[A-Za-z ]*" title="Letters A–Z and spaces only" value="<?= htmlspecialchars($letters, ENT_QUOTES, 'UTF-8') ?>">
       </div>
 
       <div class="order-field">

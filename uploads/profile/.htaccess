@@ -1,4 +1,5 @@
-Options -Indexes
-<FilesMatch "\.(php|phtml|phar)$">
+# Uploaded files must never run as code.
+# (Kept minimal: InfinityFree returns 500 for some .htaccess options.)
+<FilesMatch "\.(php|phtml|phar|php[0-9]|pl|py|cgi|sh)$">
   Require all denied
 </FilesMatch>

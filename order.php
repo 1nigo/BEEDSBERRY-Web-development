@@ -178,7 +178,7 @@ unset($_SESSION['order_errors']);
 
                     <div class="order-field">
                         <label for="letters">♡ Letters (up to 20)</label>
-                        <input id="letters" name="letters" type="text" maxlength="20" placeholder="Optional letters...">
+                        <input id="letters" name="letters" type="text" maxlength="20" pattern="[A-Za-z ]*" title="Letters A–Z and spaces only" placeholder="Optional letters (A–Z)...">
                         <small class="field-error">Letters can contain up to 20 characters.</small>
                     </div>
                 </div>
