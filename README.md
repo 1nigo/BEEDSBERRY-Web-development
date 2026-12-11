@@ -24,7 +24,7 @@ Note the port shown next to MySQL (usually `3306`).
 This creates all tables plus the starting data (series, bead types, products, and an admin account).
 
 ### 4. Create your config file
-1. In the project folder, **copy** `config.sample.php` and rename + paste the copy to **`config.local.php`**.
+1. In the project folder, **copy** `config.sample.php` and paste it to the same project folder, then rename the copy to **`config.local.php`**.
    (Keep `config.sample.php`. It is the template.)
 2. Open `config.local.php` and set your local values:
 ```php
