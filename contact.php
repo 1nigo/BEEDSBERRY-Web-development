@@ -98,7 +98,7 @@ if (!empty($_SESSION['flash_contact'])) {
     <div class="contact-container">
     <a class="contact-box" href="mailto:beedsberryyy@gmail.com">
       <img src="image/email.jpg" alt="Email Icon">
-      <p> 𝄞 | beedsberryyy@gmail.com.com</p>
+      <p> 𝄞 | beedsberryyy@gmail.com</p>
     </a>
 
     <a class="contact-box" href="https://www.facebook.com/share/1JgEw2j7X2/" target="_blank" rel="noopener">
