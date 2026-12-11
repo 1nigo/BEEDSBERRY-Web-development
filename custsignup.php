@@ -29,7 +29,7 @@ $error = $_GET['error'] ?? '';
             <?php if ($error === 'exists'): ?>
                 <p class="error-note">That email already has an account.</p>
             <?php elseif ($error === 'invalid'): ?>
-                <p class="error-note">Please check your details and password.</p>
+                <p class="error-note">Please check your details. Names can only contain letters, and both passwords must match.</p>
             <?php elseif ($error === 'weak'): ?>
                 <p class="error-note">Your password must be at least 8 characters and include at least one letter and one number.</p>
             <?php endif; ?>
@@ -40,12 +40,12 @@ $error = $_GET['error'] ?? '';
                 <div class="auth-two">
                     <div>
                         <label>First Name</label>
-                        <input type="text" name="firstName" placeholder="First Name" required>
+                        <input type="text" name="firstName" placeholder="First Name" maxlength="100" pattern="[A-Za-zÀ-ÖØ-öø-ÿÑñ][A-Za-zÀ-ÖØ-öø-ÿÑñ .'\-]*" title="Letters only (spaces, hyphens, apostrophes and periods are OK)" required>
                     </div>
 
                     <div>
                         <label>Last Name</label>
-                        <input type="text" name="lastName" placeholder="Last Name" required>
+                        <input type="text" name="lastName" placeholder="Last Name" maxlength="100" pattern="[A-Za-zÀ-ÖØ-öø-ÿÑñ][A-Za-zÀ-ÖØ-öø-ÿÑñ .'\-]*" title="Letters only (spaces, hyphens, apostrophes and periods are OK)" required>
                     </div>
                 </div>
 

@@ -73,7 +73,7 @@
       setError(themeField, !okay);
       valid = valid && okay;
     }
-    const lettersOkay = Array.from(letters.value).length <= 20;
+    const lettersOkay = Array.from(letters.value).length <= 20 && /^[A-Za-z ]*$/.test(letters.value);
     setError(letters.closest('.order-field'), !lettersOkay);
     valid = valid && lettersOkay;
 

@@ -264,12 +264,12 @@ function bb_order_status_class($status)
                 <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrf, ENT_QUOTES, 'UTF-8') ?>">
 
                 <label for="firstName">First Name</label>
-                <input id="firstName" name="first_name"
+                <input id="firstName" name="first_name" pattern="[A-Za-zÀ-ÖØ-öø-ÿÑñ][A-Za-zÀ-ÖØ-öø-ÿÑñ .'\-]*" title="Letters only (spaces, hyphens, apostrophes and periods are OK)"
                        value="<?= htmlspecialchars($u['first_name'], ENT_QUOTES, 'UTF-8') ?>"
                        maxlength="100" required>
 
                 <label for="lastName">Last Name</label>
-                <input id="lastName" name="last_name"
+                <input id="lastName" name="last_name" pattern="[A-Za-zÀ-ÖØ-öø-ÿÑñ][A-Za-zÀ-ÖØ-öø-ÿÑñ .'\-]*" title="Letters only (spaces, hyphens, apostrophes and periods are OK)"
                        value="<?= htmlspecialchars($u['last_name'], ENT_QUOTES, 'UTF-8') ?>"
                        maxlength="100" required>
 

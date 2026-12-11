@@ -2197,3 +2197,4 @@ body.admin-body .admin-main td.wrap,body.admin-body .admin-main td:has(.product-
 
 a.contact-box{color:inherit;text-decoration:none;cursor:pointer}
 a.contact-box:hover{transform:translateY(-3px);transition:transform .2s}
+.series-filter.filter-collapsed{display:none}
