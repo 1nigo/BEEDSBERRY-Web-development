@@ -95,21 +95,21 @@ if (!empty($_SESSION['flash_contact'])) {
     <p class="contact-other-ways">or reach us here.ᐟ </p>
   </div>
 
-  <div class="contact-container">
-    <div class="contact-box">
+    <div class="contact-container">
+    <a class="contact-box" href="mailto:beedsberryyy@gmail.com">
       <img src="image/email.jpg" alt="Email Icon">
-      <p> 𝄞 | beedsberry@gmail.com</p>
-    </div>
+      <p> 𝄞 | beedsberryyy@gmail.com.com</p>
+    </a>
 
-    <div class="contact-box">
+    <a class="contact-box" href="https://www.facebook.com/share/1JgEw2j7X2/" target="_blank" rel="noopener">
       <img src="image/facebook.jpg" alt="Facebook Icon">
       <p> ꪆৎ | Beedsberry</p>
-    </div>
+    </a>
 
-    <div class="contact-box">
+    <a class="contact-box" href="https://www.instagram.com/jj.eah?hvrq=b3c2b3JnaXpzNzN0" target="_blank" rel="noopener">
       <img src="image/instagram.jpg" alt="Instagram Icon">
       <p> ꩜ | jj.eah</p>
-    </div>
+    </a>
   </div>
 
 <?php include __DIR__ . '/includes/footer.php'; ?>
